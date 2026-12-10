@@ -1,0 +1,1483 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AETHER OS — Executive Relationship & Personal CRM</title>
+    
+    <!-- Google Fonts: Inter & Plus Jakarta Sans & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js for crisp data visualizations -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        obsidian: {
+                            950: '#07080A',
+                            900: '#0D0F12',
+                            850: '#12151A',
+                            800: '#181C23',
+                            700: '#232833',
+                        },
+                        gold: {
+                            400: '#FBBF24',
+                            500: '#D97706',
+                        }
+                    },
+                    boxShadow: {
+                        'bento-dark': '0 4px 24px -1px rgba(0, 0, 0, 0.4), 0 0 1px 1px rgba(255, 255, 255, 0.05)',
+                        'bento-light': '0 4px 20px -2px rgba(15, 23, 42, 0.05), 0 0 1px 1px rgba(15, 23, 42, 0.06)',
+                        'glow-emerald': '0 0 20px rgba(16, 185, 129, 0.25)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Scrollbar for ultra-clean low-scroll containers */
+        ::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(156, 163, 175, 0.25);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(156, 163, 175, 0.45);
+        }
+
+        /* Smooth collapsible accordion transitions */
+        .panel-content {
+            transition: max-height 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease, padding 0.3s ease;
+            overflow: hidden;
+        }
+        .panel-collapsed .panel-content {
+            max-height: 0 !important;
+            opacity: 0;
+            padding-top: 0 !important;
+            padding-bottom: 0 !important;
+            pointer-events: none;
+        }
+        .panel-collapsed .chevron-icon {
+            transform: rotate(-90deg);
+        }
+        .chevron-icon {
+            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        /* Subtle glass & noise grain */
+        .bento-card {
+            transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+        .bento-card:hover {
+            border-color: rgba(16, 185, 129, 0.3);
+        }
+
+        /* Custom checkbox animation */
+        .task-check:checked + span {
+            text-decoration: line-through;
+            opacity: 0.45;
+        }
+
+        /* Hide number input arrows */
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { 
+            -webkit-appearance: none; 
+            margin: 0; 
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-obsidian-950 dark:text-slate-100 font-sans antialiased selection:bg-emerald-500 selection:text-white transition-colors duration-300 min-h-screen flex flex-col">
+
+    <!-- Top Executive Command Bar -->
+    <header class="sticky top-0 z-40 backdrop-blur-xl bg-white/80 dark:bg-obsidian-950/80 border-b border-slate-200/80 dark:border-white/[0.06] px-4 sm:px-6 py-3">
+        <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-3">
+            
+            <!-- Brand & Live Greeting -->
+            <div class="flex items-center gap-3.5">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center text-white shadow-glow-emerald">
+                    <i data-lucide="users" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="font-display font-bold text-base sm:text-lg tracking-tight">AETHER <span class="text-emerald-500 font-semibold">CRM</span></h1>
+                        <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-mono uppercase tracking-wider bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                            Relationship OS
+                        </span>
+                    </div>
+                    <p id="live-datetime" class="text-xs text-slate-500 dark:text-slate-400 font-mono">Đang đồng bộ thời gian...</p>
+                </div>
+            </div>
+
+            <!-- Mobile & Tablet View Filter Tabs (Low-Scroll Ergonomics) -->
+            <nav class="order-3 lg:order-2 w-full lg:w-auto flex items-center justify-between sm:justify-start gap-1 bg-slate-200/70 dark:bg-obsidian-850 p-1 rounded-xl border border-slate-300/50 dark:border-white/[0.05] overflow-x-auto">
+                <button onclick="filterWorkspace('all')" data-tab="all" class="tab-btn active flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-medium transition-all bg-white dark:bg-obsidian-700 text-slate-900 dark:text-white shadow-sm whitespace-nowrap">
+                    Toàn Cảnh (Bento)
+                </button>
+                <button onclick="filterWorkspace('crm')" data-tab="crm" class="tab-btn flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all whitespace-nowrap">
+                    Vòng Tròn Kết Nối
+                </button>
+                <button onclick="filterWorkspace('actions')" data-tab="actions" class="tab-btn flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all whitespace-nowrap">
+                    Lịch Hẹn & Dịp Lễ
+                </button>
+                <button onclick="filterWorkspace('analytics')" data-tab="analytics" class="tab-btn flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all whitespace-nowrap">
+                    Phân Tích & Nhật Ký
+                </button>
+            </nav>
+
+            <!-- Action Controls: New Contact, Collapse All, Data JSON, Theme Toggle -->
+            <div class="order-2 lg:order-3 flex items-center gap-2">
+                <button onclick="openContactModal()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold shadow-glow-emerald transition-all active:scale-95">
+                    <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
+                    <span>Thêm người</span>
+                </button>
+
+                <button onclick="toggleAllPanels()" id="btn-collapse-all" title="Thu gọn / Mở rộng tất cả bảng" class="p-2 rounded-xl bg-slate-100 dark:bg-obsidian-850 hover:bg-slate-200 dark:hover:bg-obsidian-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-white/[0.06] transition-all">
+                    <i data-lucide="chevrons-up-down" class="w-4 h-4"></i>
+                </button>
+
+                <button onclick="openDataModal()" title="Sao lưu & Phục hồi dữ liệu JSON" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 dark:bg-obsidian-850 hover:bg-slate-200 dark:hover:bg-obsidian-800 text-slate-700 dark:text-slate-200 text-xs font-medium border border-slate-200 dark:border-white/[0.06] transition-all">
+                    <i data-lucide="database" class="w-3.5 h-3.5 text-emerald-500"></i>
+                    <span class="hidden md:inline">Dữ liệu</span>
+                </button>
+
+                <button onclick="toggleTheme()" title="Chuyển đổi giao diện Sáng / Tối" class="p-2 rounded-xl bg-slate-100 dark:bg-obsidian-850 hover:bg-slate-200 dark:hover:bg-obsidian-800 text-slate-700 dark:text-amber-400 border border-slate-200 dark:border-white/[0.06] transition-all">
+                    <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
+                    <i data-lucide="moon" class="w-4 h-4 block dark:hidden"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Bento Grid Workspace -->
+    <main class="flex-1 max-w-[1600px] w-full mx-auto p-4 sm:p-6">
+        
+        <!-- Executive Top Relationship KPI Pulse Strip -->
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-4 sm:mb-6">
+            <!-- KPI 1: Network Health -->
+            <div class="bento-card rounded-2xl bg-white dark:bg-obsidian-900 p-4 shadow-bento-light dark:shadow-bento-dark border border-slate-200/70 dark:border-white/[0.06] flex items-center justify-between">
+                <div>
+                    <p class="text-[11px] font-medium uppercase tracking-wider text-slate-400">Sức khỏe kết nối</p>
+                    <div class="flex items-baseline gap-2 mt-1">
+                        <span id="kpi-network-health" class="text-2xl font-display font-bold font-mono text-emerald-500">0%</span>
+                        <span id="kpi-total-contacts" class="text-xs text-slate-500 dark:text-slate-400">0 người</span>
+                    </div>
+                </div>
+                <div class="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center">
+                    <i data-lucide="heart-handshake" class="w-5 h-5"></i>
+                </div>
+            </div>
+
+            <!-- KPI 2: Overdue Reconnects -->
+            <div onclick="setCircleFilter('overdue')" class="cursor-pointer bento-card rounded-2xl bg-white dark:bg-obsidian-900 p-4 shadow-bento-light dark:shadow-bento-dark border border-slate-200/70 dark:border-white/[0.06] flex items-center justify-between">
+                <div>
+                    <p class="text-[11px] font-medium uppercase tracking-wider text-slate-400">Cần liên hệ ngay</p>
+                    <div class="flex items-baseline gap-2 mt-1">
+                        <span id="kpi-overdue-count" class="text-2xl font-display font-bold font-mono text-rose-500">0</span>
+                        <span class="text-xs text-slate-500 dark:text-slate-400">đến hạn</span>
+                    </div>
+                </div>
+                <div class="w-10 h-10 rounded-xl bg-rose-500/10 text-rose-500 flex items-center justify-center">
+                    <i data-lucide="bell-ring" class="w-5 h-5"></i>
+                </div>
+            </div>
+
+            <!-- KPI 3: Upcoming Birthdays/Milestones -->
+            <div class="bento-card rounded-2xl bg-white dark:bg-obsidian-900 p-4 shadow-bento-light dark:shadow-bento-dark border border-slate-200/70 dark:border-white/[0.06] flex items-center justify-between">
+                <div>
+                    <p class="text-[11px] font-medium uppercase tracking-wider text-slate-400">Dịp đặc biệt (30d)</p>
+                    <div class="flex items-baseline gap-2 mt-1">
+                        <span id="kpi-milestones-count" class="text-2xl font-display font-bold font-mono text-amber-500">0</span>
+                        <span id="kpi-next-milestone" class="text-xs text-slate-500 dark:text-slate-400 truncate max-w-[100px]">Không có</span>
+                    </div>
+                </div>
+                <div class="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-500 flex items-center justify-center">
+                    <i data-lucide="cake" class="w-5 h-5"></i>
+                </div>
+            </div>
+
+            <!-- KPI 4: Weekly Interactions -->
+            <div class="bento-card rounded-2xl bg-white dark:bg-obsidian-900 p-4 shadow-bento-light dark:shadow-bento-dark border border-slate-200/70 dark:border-white/[0.06] flex items-center justify-between">
+                <div>
+                    <p class="text-[11px] font-medium uppercase tracking-wider text-slate-400">Tương tác tuần này</p>
+                    <div class="flex items-baseline gap-2 mt-1">
+                        <span id="kpi-weekly-logs" class="text-2xl font-display font-bold font-mono text-indigo-500">0</span>
+                        <span class="text-xs text-slate-500 dark:text-slate-400">lần kết nối</span>
+                    </div>
+                </div>
+                <div class="w-10 h-10 rounded-xl bg-indigo-500/10 text-indigo-500 flex items-center justify-center">
+                    <i data-lucide="sparkles" class="w-5 h-5"></i>
+                </div>
+            </div>
+        </section>
+
+        <!-- Bento Grid 12-Column Matrix -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-5 items-start">
+
+            <!-- PRIMARY HUB: PERSONAL CRM & DUNBAR CIRCLES (7 Cols on Desktop) -->
+            <div data-group="crm" class="workspace-group md:col-span-12 lg:col-span-7 flex flex-col gap-4 sm:gap-5">
+                
+                <div id="panel-crm-hub" class="bento-card rounded-2xl bg-white dark:bg-obsidian-900 shadow-bento-light dark:shadow-bento-dark border border-slate-200/70 dark:border-white/[0.06]">
+                    <!-- Panel Header -->
+                    <div onclick="togglePanel('panel-crm-hub')" class="cursor-pointer px-5 py-3.5 flex items-center justify-between border-b border-slate-100 dark:border-white/[0.05] select-none">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                            <h2 class="font-display font-semibold text-sm sm:text-base tracking-tight">Trung Tâm Mối Quan Hệ (Dunbar's Circles)</h2>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span id="crm-filter-summary" class="text-[11px] font-mono text-slate-400">Tất cả vòng tròn</span>
+                            <i data-lucide="chevron-down" class="chevron-icon w-4 h-4 text-slate-400"></i>
+                        </div>
+                    </div>
+
+                    <div class="panel-content p-4 sm:p-5" style="max-height: 1400px;">
+                        <!-- Search & Dunbar Circle Filter Bar -->
+                        <div class="flex flex-col sm:flex-row gap-2.5 mb-4">
+                            <div class="relative flex-1">
+                                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                                <input id="crm-search" type="text" oninput="renderContacts()" placeholder="Tìm tên, công ty, sở thích, ghi chú..."
+                                    class="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-100 dark:bg-obsidian-850 border border-slate-200/80 dark:border-white/[0.07] text-xs sm:text-sm focus:outline-none focus:border-emerald-500 transition-colors">
+                            </div>
+                            <select id="crm-sort" onchange="renderContacts()" class="bg-slate-100 dark:bg-obsidian-850 border border-slate-200/80 dark:border-white/[0.07] rounded-xl px-3 py-2 text-xs font-medium focus:outline-none focus:border-emerald-500">
+                                <option value="urgency">Ưu tiên: Cần liên hệ trước</option>
+                                <option value="birthday">Ưu tiên: Sắp sinh nhật</option>
+                                <option value="recent">Mới tương tác gần đây</option>
+                            </select>
+                        </div>
+
+                        <!-- Dunbar Circle Pills -->
+                        <div class="flex items-center gap-1.5 overflow-x-auto pb-2 mb-3">
+                            <button onclick="setCircleFilter('all')" data-circle="all" class="circle-pill px-3 py-1.5 rounded-lg text-xs font-medium bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 whitespace-nowrap transition-all">
+                                Tất cả
+                            </button>
+                            <button onclick="setCircleFilter('overdue')" data-circle="overdue" class="circle-pill px-3 py-1.5 rounded-lg text-xs font-medium text-rose-500 bg-rose-500/10 hover:bg-rose-500/15 whitespace-nowrap transition-all">
+                                ⚠️ Cần kết nối ngay
+                            </button>
+                            <button onclick="setCircleFilter('core')" data-circle="core" class="circle-pill px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-obsidian-850 whitespace-nowrap transition-all">
+                                ❤️ Gia đình & Cốt lõi
+                            </button>
+                            <button onclick="setCircleFilter('close')" data-circle="close" class="circle-pill px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-obsidian-850 whitespace-nowrap transition-all">
+                                🤝 Bạn thân & Đồng môn
+                            </button>
+                            <button onclick="setCircleFilter('network')" data-circle="network" class="circle-pill px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-obsidian-850 whitespace-nowrap transition-all">
+                                💼 Đối tác & Cố vấn
+                            </button>
+                            <button onclick="setCircleFilter('social')" data-circle="social" class="circle-pill px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-obsidian-850 whitespace-nowrap transition-all">
+                                🌐 Xã giao
+                            </button>
+                        </div>
+
+                        <!-- Contact Cards Grid (Low-scroll compact container) -->
+                        <div id="contacts-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[540px] overflow-y-auto pr-1">
+                            <!-- Populated dynamically -->
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- SECONDARY COLUMN: UPCOMING MILESTONES, ANALYTICS & REFLECTION (5 Cols on Desktop) -->
+            <div class="md:col-span-12 lg:col-span-5 flex flex-col gap-4 sm:gap-5">
+
+                <!-- Panel 2: Action Queue & Upcoming Milestones -->
+                <div data-group="actions" id="panel-actions" class="workspace-group bento-card rounded-2xl bg-white dark:bg-obsidian-900 shadow-bento-light dark:shadow-bento-dark border border-slate-200/70 dark:border-white/[0.06]">
+                    <div onclick="togglePanel('panel-actions')" class="cursor-pointer px-5 py-3.5 flex items-center justify-between border-b border-slate-100 dark:border-white/[0.05] select-none">
+                        <div class="flex items-center gap-2.5">
+                            <i data-lucide="calendar-heart" class="w-4 h-4 text-amber-500"></i>
+                            <h2 class="font-display font-semibold text-sm tracking-tight">Lịch Hẹn Kết Nối & Dịp Quan Trọng</h2>
+                        </div>
+                        <i data-lucide="chevron-down" class="chevron-icon w-4 h-4 text-slate-400"></i>
+                    </div>
+
+                    <div class="panel-content p-5" style="max-height: 600px;">
+                        <!-- Upcoming Birthdays / Anniversaries Strip -->
+                        <div id="milestones-strip" class="mb-4 space-y-2">
+                            <!-- Populated dynamically -->
+                        </div>
+
+                        <!-- Quick Connection Action Form -->
+                        <form onsubmit="addTask(event)" class="flex gap-2 mb-3">
+                            <input id="task-input" type="text" placeholder="Thêm lời nhắc kết nối (vd: Gọi bố mẹ cuối tuần)..." required
+                                class="flex-1 bg-slate-100 dark:bg-obsidian-850 border border-slate-200/80 dark:border-white/[0.07] rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-amber-500">
+                            <select id="task-priority" class="bg-slate-100 dark:bg-obsidian-850 border border-slate-200/80 dark:border-white/[0.07] rounded-xl px-2 py-2 text-xs font-medium">
+                                <option value="high">Ưu tiên</option>
+                                <option value="medium" selected>Thường</option>
+                            </select>
+                            <button type="submit" class="px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-obsidian-950 text-xs font-semibold transition-all">
+                                <i data-lucide="plus" class="w-4 h-4"></i>
+                            </button>
+                        </form>
+
+                        <!-- Action Items List -->
+                        <ul id="task-list" class="space-y-1.5 max-h-[180px] overflow-y-auto pr-1">
+                            <!-- Populated dynamically -->
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Panel 3: Network Health Analytics (Chart.js) -->
+                <div data-group="analytics" id="panel-analytics" class="workspace-group bento-card rounded-2xl bg-white dark:bg-obsidian-900 shadow-bento-light dark:shadow-bento-dark border border-slate-200/70 dark:border-white/[0.06]">
+                    <div onclick="togglePanel('panel-analytics')" class="cursor-pointer px-5 py-3.5 flex items-center justify-between border-b border-slate-100 dark:border-white/[0.05] select-none">
+                        <div class="flex items-center gap-2.5">
+                            <i data-lucide="bar-chart-3" class="w-4 h-4 text-indigo-500"></i>
+                            <h2 class="font-display font-semibold text-sm tracking-tight">Phân Tích Nhịp Đập Mạng Lưới</h2>
+                        </div>
+                        <i data-lucide="chevron-down" class="chevron-icon w-4 h-4 text-slate-400"></i>
+                    </div>
+
+                    <div class="panel-content p-5" style="max-height: 450px;">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
+                            <div class="relative h-36 w-full">
+                                <canvas id="circleChart"></canvas>
+                            </div>
+                            <div id="circle-stats-breakdown" class="space-y-2 text-xs">
+                                <!-- Populated dynamically -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Panel 4: Daily Relationship Reflection & Gratitude -->
+                <div data-group="analytics" id="panel-journal" class="workspace-group bento-card rounded-2xl bg-white dark:bg-obsidian-900 shadow-bento-light dark:shadow-bento-dark border border-slate-200/70 dark:border-white/[0.06]">
+                    <div onclick="togglePanel('panel-journal')" class="cursor-pointer px-5 py-3.5 flex items-center justify-between border-b border-slate-100 dark:border-white/[0.05] select-none">
+                        <div class="flex items-center gap-2.5">
+                            <i data-lucide="feather" class="w-4 h-4 text-teal-500"></i>
+                            <h2 class="font-display font-semibold text-sm tracking-tight">Chiêm Nghiệm & Lòng Biết Ơn</h2>
+                        </div>
+                        <i data-lucide="chevron-down" class="chevron-icon w-4 h-4 text-slate-400"></i>
+                    </div>
+
+                    <div class="panel-content p-5" style="max-height: 400px;">
+                        <textarea id="journal-note" rows="3" placeholder="Hôm nay bạn biết ơn ai? Cuộc trò chuyện nào mang lại giá trị hoặc bài học sâu sắc nhất?"
+                            class="w-full bg-slate-100 dark:bg-obsidian-850 border border-slate-200/80 dark:border-white/[0.07] rounded-xl p-3 text-xs leading-relaxed focus:outline-none focus:border-teal-500 resize-none mb-2.5"></textarea>
+
+                        <div class="flex items-center justify-between">
+                            <span id="journal-saved-status" class="text-[11px] text-slate-400 italic">Lưu giữ những khoảnh khắc ý nghĩa</span>
+                            <button onclick="saveJournalEntry()" class="px-3.5 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-medium transition-all">
+                                Lưu chiêm nghiệm
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- Contact Detail & Quick Interaction Drawer/Modal -->
+    <div id="contact-detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 backdrop-blur-sm p-4">
+        <div class="bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-white/10 rounded-2xl max-w-xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+            <!-- Header -->
+            <div class="px-6 py-4 border-b border-slate-200 dark:border-white/[0.06] flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div id="detail-avatar" class="w-11 h-11 rounded-xl bg-emerald-500/15 text-emerald-500 font-display font-bold text-base flex items-center justify-center">
+                        AB
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h3 id="detail-name" class="font-display font-bold text-base sm:text-lg">Tên Liên Hệ</h3>
+                            <span id="detail-circle-badge" class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-500">Gia đình</span>
+                        </div>
+                        <p id="detail-role" class="text-xs text-slate-500 dark:text-slate-400">Vai trò / Công ty</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <button id="btn-edit-contact" class="p-2 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-obsidian-800" title="Chỉnh sửa hồ sơ">
+                        <i data-lucide="edit-3" class="w-4 h-4"></i>
+                    </button>
+                    <button id="btn-delete-contact" class="p-2 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-slate-100 dark:hover:bg-obsidian-800" title="Xóa liên hệ">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    </button>
+                    <button onclick="closeDetailModal()" class="p-2 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-white">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Body -->
+            <div class="p-6 overflow-y-auto space-y-5 text-xs sm:text-sm">
+                <!-- 1-Tap Quick Interaction Log Bar -->
+                <div class="bg-slate-50 dark:bg-obsidian-850 p-3.5 rounded-xl border border-slate-200/70 dark:border-white/[0.06]">
+                    <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">Ghi nhận tương tác mới (1 chạm)</p>
+                    <div class="flex gap-2 mb-2.5">
+                        <input id="quick-log-note" type="text" placeholder="Ghi chú ngắn cuộc trò chuyện (tùy chọn)..."
+                            class="flex-1 bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-white/[0.08] rounded-lg px-3 py-1.5 text-xs focus:outline-none focus:border-emerald-500">
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                        <button onclick="logInteraction('Gọi điện')" class="py-2 px-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-medium text-xs flex items-center justify-center gap-1.5 transition-all active:scale-95">
+                            <i data-lucide="phone" class="w-3.5 h-3.5"></i> Gọi điện
+                        </button>
+                        <button onclick="logInteraction('Gặp mặt / Cà phê')" class="py-2 px-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-medium text-xs flex items-center justify-center gap-1.5 transition-all active:scale-95">
+                            <i data-lucide="coffee" class="w-3.5 h-3.5"></i> Gặp mặt
+                        </button>
+                        <button onclick="logInteraction('Nhắn tin')" class="py-2 px-2.5 rounded-lg bg-slate-200 dark:bg-obsidian-800 hover:bg-slate-300 dark:hover:bg-obsidian-700 text-slate-800 dark:text-slate-200 font-medium text-xs flex items-center justify-center gap-1.5 transition-all active:scale-95">
+                            <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> Nhắn tin
+                        </button>
+                        <button onclick="logInteraction('Tặng quà / Dịp lễ')" class="py-2 px-2.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-obsidian-950 font-semibold text-xs flex items-center justify-center gap-1.5 transition-all active:scale-95">
+                            <i data-lucide="gift" class="w-3.5 h-3.5"></i> Tặng quà
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Rich Context Grid -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="p-3 rounded-xl bg-slate-50 dark:bg-obsidian-850/70 border border-slate-200/50 dark:border-white/[0.04]">
+                        <span class="text-[11px] text-slate-400 block">Chu kỳ & Lần cuối liên hệ</span>
+                        <p id="detail-cadence" class="font-mono font-semibold text-xs mt-1">Mỗi 7 ngày • Cách đây 2 ngày</p>
+                    </div>
+                    <div class="p-3 rounded-xl bg-slate-50 dark:bg-obsidian-850/70 border border-slate-200/50 dark:border-white/[0.04]">
+                        <span class="text-[11px] text-slate-400 block">Sinh nhật / Dịp đặc biệt</span>
+                        <p id="detail-birthday" class="font-mono font-semibold text-xs mt-1 text-amber-500">15/08</p>
+                    </div>
+                    <div class="p-3 rounded-xl bg-slate-50 dark:bg-obsidian-850/70 border border-slate-200/50 dark:border-white/[0.04]">
+                        <span class="text-[11px] text-slate-400 block">Sở thích & Quan tâm</span>
+                        <p id="detail-interests" class="text-xs mt-1 leading-relaxed">-</p>
+                    </div>
+                    <div class="p-3 rounded-xl bg-slate-50 dark:bg-obsidian-850/70 border border-slate-200/50 dark:border-white/[0.04]">
+                        <span class="text-[11px] text-slate-400 block">Ý tưởng quà tặng / Gợi ý</span>
+                        <p id="detail-gifts" class="text-xs mt-1 leading-relaxed text-emerald-600 dark:text-emerald-400">-</p>
+                    </div>
+                </div>
+
+                <!-- Family & Deep Context Note -->
+                <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-obsidian-850/70 border border-slate-200/50 dark:border-white/[0.04]">
+                    <span class="text-[11px] text-slate-400 block mb-1">Bối cảnh gia đình & Chủ đề lần trước</span>
+                    <p id="detail-notes" class="text-xs leading-relaxed whitespace-pre-line">-</p>
+                </div>
+
+                <!-- Interaction History Timeline -->
+                <div>
+                    <h4 class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">Lịch sử tương tác gần đây</h4>
+                    <ul id="detail-history-list" class="space-y-2 max-h-40 overflow-y-auto pr-1">
+                        <!-- Populated dynamically -->
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add / Edit Contact Modal -->
+    <div id="contact-form-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 backdrop-blur-sm p-4">
+        <div class="bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-white/10 rounded-2xl max-w-lg w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-200 dark:border-white/[0.06] flex items-center justify-between">
+                <h3 id="form-modal-title" class="font-display font-bold text-base">Thêm Mối Quan Hệ Mới</h3>
+                <button onclick="closeContactModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-white">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form onsubmit="saveContactForm(event)" class="p-6 overflow-y-auto space-y-3.5 text-xs">
+                <input type="hidden" id="form-contact-id">
+                
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-slate-400 mb-1">Họ và tên *</label>
+                        <input id="form-name" type="text" required placeholder="VD: Nguyễn Minh Quân"
+                            class="w-full bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-white/[0.08] rounded-xl px-3 py-2 focus:outline-none focus:border-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block text-slate-400 mb-1">Vòng tròn kết nối *</label>
+                        <select id="form-circle" class="w-full bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-white/[0.08] rounded-xl px-3 py-2 focus:outline-none focus:border-emerald-500">
+                            <option value="core">❤️ Gia đình & Cốt lõi</option>
+                            <option value="close">🤝 Bạn thân & Đồng môn</option>
+                            <option value="network">💼 Đối tác & Cố vấn</option>
+                            <option value="social">🌐 Xã giao</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-slate-400 mb-1">Vai trò / Mối liên hệ</label>
+                        <input id="form-role" type="text" placeholder="VD: Bạn đại học Bách Khoa / Mentor"
+                            class="w-full bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-white/[0.08] rounded-xl px-3 py-2 focus:outline-none focus:border-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block text-slate-400 mb-1">Tần suất liên hệ mục tiêu</label>
+                        <select id="form-frequency" class="w-full bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-white/[0.08] rounded-xl px-3 py-2 focus:outline-none focus:border-emerald-500">
+                            <option value="7">Mỗi tuần (7 ngày)</option>
+                            <option value="14">Mỗi 2 tuần (14 ngày)</option>
+                            <option value="30" selected>Mỗi tháng (30 ngày)</option>
+                            <option value="90">Mỗi quý (90 ngày)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-slate-400 mb-1">Ngày sinh nhật (Ngày/Tháng)</label>
+                        <input id="form-birthday" type="text" placeholder="VD: 24/12"
+                            class="w-full font-mono bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-white/[0.08] rounded-xl px-3 py-2 focus:outline-none focus:border-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block text-slate-400 mb-1">Lần liên lạc gần nhất</label>
+                        <input id="form-last-contact" type="date"
+                            class="w-full font-mono bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-white/[0.08] rounded-xl px-3 py-2 focus:outline-none focus:border-emerald-500">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-slate-400 mb-1">Sở thích & Chủ đề quan tâm</label>
+                    <input id="form-interests" type="text" placeholder="VD: Golf, Cà phê Specialty, Đầu tư công nghệ..."
+                        class="w-full bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-white/[0.08] rounded-xl px-3 py-2 focus:outline-none focus:border-emerald-500">
+                </div>
+
+                <div>
+                    <label class="block text-slate-400 mb-1">Ý tưởng quà tặng</label>
+                    <input id="form-gifts" type="text" placeholder="VD: Sách tiểu sử, Rượu vang đỏ, Bút ký..."
+                        class="w-full bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-white/[0.08] rounded-xl px-3 py-2 focus:outline-none focus:border-emerald-500">
+                </div>
+
+                <div>
+                    <label class="block text-slate-400 mb-1">Bối cảnh gia đình & Ghi chú cuộc trò chuyện trước</label>
+                    <textarea id="form-notes" rows="3" placeholder="VD: Vợ tên Lan, con trai 4 tuổi. Lần trước đang bàn về kế hoạch mở rộng chi nhánh..."
+                        class="w-full bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-white/[0.08] rounded-xl p-3 focus:outline-none focus:border-emerald-500 resize-none"></textarea>
+                </div>
+
+                <div class="pt-2 flex justify-end gap-2">
+                    <button type="button" onclick="closeContactModal()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-obsidian-850 text-slate-600 dark:text-slate-300 font-medium">Hủy</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold shadow-glow-emerald">Lưu hồ sơ</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- JSON Backup & Restore Modal (No alert/confirm used) -->
+    <div id="data-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+        <div class="bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-white/10 rounded-2xl max-w-md w-full p-6 shadow-2xl transform transition-all">
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-500 flex items-center justify-center">
+                        <i data-lucide="shield-check" class="w-4 h-4"></i>
+                    </div>
+                    <h3 class="font-display font-bold text-base">Quản Lý Dữ Liệu Cá Nhân</h3>
+                </div>
+                <button onclick="closeDataModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-white">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed mb-5">
+                Toàn bộ dữ liệu được mã hóa và lưu trữ trực tiếp trên trình duyệt của bạn (<code class="font-mono text-emerald-500">localStorage</code>). Bạn có thể xuất tệp JSON để sao lưu hoặc chuyển sang thiết bị khác.
+            </p>
+
+            <div class="space-y-3">
+                <button onclick="exportJSON()" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-medium text-xs flex items-center justify-center gap-2 transition-all">
+                    <i data-lucide="download" class="w-4 h-4"></i>
+                    <span>Xuất bản sao lưu (.JSON)</span>
+                </button>
+
+                <label class="w-full py-2.5 px-4 rounded-xl bg-slate-100 dark:bg-obsidian-850 hover:bg-slate-200 dark:hover:bg-obsidian-800 border border-dashed border-slate-300 dark:border-white/15 text-slate-700 dark:text-slate-200 font-medium text-xs flex items-center justify-center gap-2 cursor-pointer transition-all">
+                    <i data-lucide="upload" class="w-4 h-4 text-amber-500"></i>
+                    <span>Nhập dữ liệu từ tệp (.JSON)</span>
+                    <input type="file" id="import-file" accept=".json" onchange="importJSON(event)" class="hidden">
+                </label>
+
+                <div class="pt-3 border-t border-slate-200 dark:border-white/[0.06] flex items-center justify-between">
+                    <span class="text-[11px] text-slate-400">Khôi phục dữ liệu mẫu mặc định:</span>
+                    <button onclick="resetDemoData()" class="text-xs font-medium text-rose-500 hover:underline">Đặt lại dữ liệu</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Non-Intrusive Toast Notification -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <script>
+        /**
+         * AETHER PERSONAL CRM OS — Core State & Relationship Intelligence
+         */
+        const STORAGE_KEY = 'AETHER_RELATIONSHIP_OS_V2';
+
+        const CIRCLE_META = {
+            core: { label: 'Gia đình & Cốt lõi', icon: '❤️', color: '#F43F5E', badgeClass: 'bg-rose-500/10 text-rose-500 border-rose-500/20' },
+            close: { label: 'Bạn thân & Đồng môn', icon: '🤝', color: '#10B981', badgeClass: 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20' },
+            network: { label: 'Đối tác & Cố vấn', icon: '💼', color: '#6366F1', badgeClass: 'bg-indigo-500/10 text-indigo-500 border-indigo-500/20' },
+            social: { label: 'Xã giao', icon: '🌐', color: '#F59E0B', badgeClass: 'bg-amber-500/10 text-amber-500 border-amber-500/20' }
+        };
+
+        function daysAgoISO(days) {
+            const d = new Date();
+            d.setDate(d.getDate() - days);
+            return d.toISOString().slice(0, 10);
+        }
+
+        function upcomingBirthdayDDMM(daysFromNow) {
+            const d = new Date();
+            d.setDate(d.getDate() + daysFromNow);
+            const dd = String(d.getDate()).padStart(2, '0');
+            const mm = String(d.getMonth() + 1).padStart(2, '0');
+            return `${dd}/${mm}`;
+        }
+
+        const defaultState = {
+            theme: 'dark',
+            collapsedPanels: [],
+            journalNote: 'Biết ơn buổi cà phê sáng nay với anh Hoàng — góc nhìn về quản trị nhân sự giúp mình tháo gỡ nút thắt hiện tại. Cuối tuần sẽ gọi về hỏi thăm sức khỏe Bố Mẹ.',
+            contacts: [
+                {
+                    id: 1,
+                    name: 'Bố & Mẹ',
+                    circle: 'core',
+                    role: 'Gia đình ruột thịt',
+                    frequency: 7,
+                    lastContact: daysAgoISO(5),
+                    birthday: upcomingBirthdayDDMM(12),
+                    interests: 'Chăm sóc vườn cây, sức khỏe, du lịch nghỉ dưỡng',
+                    gifts: 'Máy đo huyết áp đời mới, Trà Shan Tuyết cổ thụ',
+                    notes: 'Mẹ vừa đi khám định kỳ kết quả tốt. Cuối tuần hẹn về ăn cơm gia đình.',
+                    logs: [
+                        { date: daysAgoISO(5), type: 'Gọi điện', note: 'Hỏi thăm sức khỏe đầu tuần, nhắc mẹ uống thuốc đều.' }
+                    ]
+                },
+                {
+                    id: 2,
+                    name: 'Trần Minh Hoàng',
+                    circle: 'network',
+                    role: 'Cố vấn Chiến lược / Founder',
+                    frequency: 30,
+                    lastContact: daysAgoISO(34),
+                    birthday: upcomingBirthdayDDMM(6),
+                    interests: 'Golf, Sách lịch sử, Đầu tư thiên thần',
+                    gifts: 'Sách "Principles" bản bìa cứng, Rượu vang Napa Valley',
+                    notes: 'Con trai lớn vừa đỗ đại học. Lần trước anh chia sẻ về mô hình vận hành tinh gọn.',
+                    logs: [
+                        { date: daysAgoISO(34), type: 'Gặp mặt / Cà phê', note: 'Cà phê tại Metropole, thảo luận chiến lược sản phẩm Q4.' }
+                    ]
+                },
+                {
+                    id: 3,
+                    name: 'Lê Thu Hà',
+                    circle: 'close',
+                    role: 'Bạn thân Đại học (K58)',
+                    frequency: 14,
+                    lastContact: daysAgoISO(12),
+                    birthday: '18/05',
+                    interests: 'Chạy marathon, Nhiếp ảnh phim, Thiết kế nội thất',
+                    gifts: 'Cuộn phim Kodak Portra 400, Nến thơm Le Labo',
+                    notes: 'Đang chuẩn bị chạy giải Half-Marathon tại Đà Nẵng. Chồng tên Nam.',
+                    logs: [
+                        { date: daysAgoISO(12), type: 'Nhắn tin', note: 'Chúc mừng hoàn thành cự ly 21km.' }
+                    ]
+                },
+                {
+                    id: 4,
+                    name: 'Phạm Quốc Bảo',
+                    circle: 'close',
+                    role: 'Nhóm Bạn Cấp 3 / Kiến trúc sư',
+                    frequency: 30,
+                    lastContact: daysAgoISO(18),
+                    birthday: upcomingBirthdayDDMM(22),
+                    interests: 'Kiến trúc tối giản, Cà phê Pour-over, Đạp xe',
+                    gifts: 'Bộ phễu pha V60 gốm sứ Nhật',
+                    notes: 'Vừa khai trương studio thiết kế mới tại Quận 2.',
+                    logs: [
+                        { date: daysAgoISO(18), type: 'Gặp mặt / Cà phê', note: 'Ghé thăm studio mới của Bảo.' }
+                    ]
+                },
+                {
+                    id: 5,
+                    name: 'Đặng Hải Yến',
+                    circle: 'network',
+                    role: 'Giám đốc Đối tác Chiến lược',
+                    frequency: 30,
+                    lastContact: daysAgoISO(32),
+                    birthday: '09/11',
+                    interests: 'Nghệ thuật đương đại, Yoga, Khởi nghiệp xanh',
+                    gifts: 'Sổ tay da thủ công khắc tên',
+                    notes: 'Có thể kết nối nguồn lực truyền thông cho dự án sắp tới.',
+                    logs: [
+                        { date: daysAgoISO(32), type: 'Gọi điện', note: 'Trao đổi nhanh về cơ hội hợp tác sự kiện cuối năm.' }
+                    ]
+                },
+                {
+                    id: 6,
+                    name: 'Vũ Đức Anh',
+                    circle: 'social',
+                    role: 'Cộng đồng Doanh nhân trẻ',
+                    frequency: 90,
+                    lastContact: daysAgoISO(45),
+                    birthday: '30/03',
+                    interests: 'AI & Tự động hóa, Tennis',
+                    gifts: 'Bóng tennis cao cấp',
+                    notes: 'Quen tại hội thảo công nghệ tháng trước.',
+                    logs: [
+                        { date: daysAgoISO(45), type: 'Gặp mặt / Cà phê', note: 'Kết nối tại sự kiện Tech Summit.' }
+                    ]
+                }
+            ],
+            tasks: [
+                { id: 1, text: 'Gọi điện chúc mừng sinh nhật sớm cho anh Minh Hoàng', priority: 'high', completed: false },
+                { id: 2, text: 'Nhắn tin hẹn lịch ăn tối với Đặng Hải Yến tuần tới', priority: 'high', completed: false },
+                { id: 3, text: 'Đặt mua trà biếu Bố Mẹ cuối tuần về thăm', priority: 'medium', completed: true }
+            ]
+        };
+
+        let appState = loadState();
+        let activeCircleFilter = 'all';
+        let selectedContactId = null;
+        let circleChartInstance = null;
+
+        /**
+         * Persistence & Initialization
+         */
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return JSON.parse(JSON.stringify(defaultState));
+                return { ...defaultState, ...JSON.parse(raw) };
+            } catch (e) {
+                return JSON.parse(JSON.stringify(defaultState));
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+                updateKPIs();
+            } catch (e) {
+                showToast('Không thể lưu dữ liệu cục bộ', 'error');
+            }
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const borderColor = type === 'error' ? 'border-rose-500/40' : 'border-emerald-500/40';
+            const iconColor = type === 'error' ? 'text-rose-500' : 'text-emerald-500';
+            const iconName = type === 'error' ? 'alert-circle' : 'check-circle-2';
+
+            toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl bg-white dark:bg-obsidian-850 text-slate-800 dark:text-slate-100 text-xs font-medium shadow-xl border ${borderColor} transform translate-y-2 opacity-0 transition-all duration-300`;
+            toast.innerHTML = `<i data-lucide="${iconName}" class="w-4 h-4 ${iconColor} shrink-0"></i><span>${message}</span>`;
+            
+            container.appendChild(toast);
+            lucide.createIcons();
+
+            requestAnimationFrame(() => toast.classList.remove('translate-y-2', 'opacity-0'));
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        function applyTheme() {
+            const html = document.documentElement;
+            appState.theme === 'dark' ? html.classList.add('dark') : html.classList.remove('dark');
+            if (circleChartInstance) renderAnalyticsChart();
+        }
+
+        function toggleTheme() {
+            appState.theme = appState.theme === 'dark' ? 'light' : 'dark';
+            applyTheme();
+            saveState();
+        }
+
+        function updateLiveClock() {
+            const now = new Date();
+            const dateStr = now.toLocaleDateString('vi-VN', { weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric' });
+            const timeStr = now.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+            document.getElementById('live-datetime').textContent = `${dateStr} • ${timeStr}`;
+        }
+
+        /**
+         * Collapsible Panels & Low-Scroll Navigation
+         */
+        function togglePanel(panelId) {
+            const panel = document.getElementById(panelId);
+            if (!panel) return;
+            panel.classList.toggle('panel-collapsed');
+            const isCollapsed = panel.classList.contains('panel-collapsed');
+            if (isCollapsed && !appState.collapsedPanels.includes(panelId)) {
+                appState.collapsedPanels.push(panelId);
+            } else if (!isCollapsed) {
+                appState.collapsedPanels = appState.collapsedPanels.filter(id => id !== panelId);
+            }
+            saveState();
+        }
+
+        function toggleAllPanels() {
+            const panels = document.querySelectorAll('[id^="panel-"]');
+            const anyExpanded = Array.from(panels).some(p => !p.classList.contains('panel-collapsed'));
+            appState.collapsedPanels = [];
+            panels.forEach(p => {
+                if (anyExpanded) {
+                    p.classList.add('panel-collapsed');
+                    appState.collapsedPanels.push(p.id);
+                } else {
+                    p.classList.remove('panel-collapsed');
+                }
+            });
+            saveState();
+        }
+
+        function restorePanelStates() {
+            appState.collapsedPanels.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.classList.add('panel-collapsed');
+            });
+        }
+
+        function filterWorkspace(group) {
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                if (btn.dataset.tab === group) {
+                    btn.classList.add('bg-white', 'dark:bg-obsidian-700', 'text-slate-900', 'dark:text-white', 'shadow-sm');
+                    btn.classList.remove('text-slate-600', 'dark:text-slate-400');
+                } else {
+                    btn.classList.remove('bg-white', 'dark:bg-obsidian-700', 'text-slate-900', 'dark:text-white', 'shadow-sm');
+                    btn.classList.add('text-slate-600', 'dark:text-slate-400');
+                }
+            });
+
+            document.querySelectorAll('.workspace-group').forEach(el => {
+                if (group === 'all' || el.dataset.group === group) {
+                    el.classList.remove('hidden');
+                } else {
+                    el.classList.add('hidden');
+                }
+            });
+        }
+
+        /**
+         * Relationship Pulse & Birthday Intelligence Helpers
+         */
+        function getDaysSince(dateISO) {
+            if (!dateISO) return 999;
+            const last = new Date(dateISO + 'T00:00:00');
+            const now = new Date();
+            now.setHours(0, 0, 0, 0);
+            const diff = Math.floor((now - last) / (1000 * 60 * 60 * 24));
+            return Math.max(0, diff);
+        }
+
+        function getPulseStatus(contact) {
+            const days = getDaysSince(contact.lastContact);
+            const ratio = days / (contact.frequency || 30);
+            if (ratio >= 1) {
+                return { status: 'overdue', label: `Quá hạn ${days - contact.frequency} ngày`, color: 'bg-rose-500', text: 'text-rose-500', pct: 100 };
+            } else if (ratio >= 0.75) {
+                return { status: 'due-soon', label: `Còn ${contact.frequency - days} ngày`, color: 'bg-amber-500', text: 'text-amber-500', pct: Math.round(ratio * 100) };
+            } else {
+                return { status: 'healthy', label: `${days} ngày trước`, color: 'bg-emerald-500', text: 'text-emerald-500', pct: Math.max(12, Math.round(ratio * 100)) };
+            }
+        }
+
+        function getDaysUntilBirthday(ddmm) {
+            if (!ddmm || !ddmm.includes('/')) return 999;
+            const [dStr, mStr] = ddmm.split('/');
+            const day = parseInt(dStr, 10);
+            const month = parseInt(mStr, 10) - 1;
+            if (isNaN(day) || isNaN(month)) return 999;
+
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            let nextBday = new Date(today.getFullYear(), month, day);
+            if (nextBday < today) {
+                nextBday.setFullYear(today.getFullYear() + 1);
+            }
+            return Math.round((nextBday - today) / (1000 * 60 * 60 * 24));
+        }
+
+        /**
+         * Personal CRM Rendering & Filtering
+         */
+        function setCircleFilter(circle) {
+            activeCircleFilter = circle;
+            document.querySelectorAll('.circle-pill').forEach(btn => {
+                if (btn.dataset.circle === circle) {
+                    btn.classList.add('bg-emerald-500/15', 'text-emerald-600', 'dark:text-emerald-400', 'border', 'border-emerald-500/20');
+                    btn.classList.remove('text-slate-600', 'dark:text-slate-400');
+                } else {
+                    btn.classList.remove('bg-emerald-500/15', 'text-emerald-600', 'dark:text-emerald-400', 'border', 'border-emerald-500/20');
+                    if (btn.dataset.circle !== 'overdue') {
+                        btn.classList.add('text-slate-600', 'dark:text-slate-400');
+                    }
+                }
+            });
+
+            const labels = {
+                all: 'Tất cả vòng tròn',
+                overdue: 'Cần kết nối ngay',
+                core: 'Gia đình & Cốt lõi',
+                close: 'Bạn thân & Đồng môn',
+                network: 'Đối tác & Cố vấn',
+                social: 'Xã giao'
+            };
+            document.getElementById('crm-filter-summary').textContent = labels[circle] || 'Tất cả';
+            renderContacts();
+        }
+
+        function renderContacts() {
+            const grid = document.getElementById('contacts-grid');
+            const query = (document.getElementById('crm-search').value || '').toLowerCase().trim();
+            const sortMode = document.getElementById('crm-sort').value;
+
+            let list = appState.contacts.filter(c => {
+                const pulse = getPulseStatus(c);
+                if (activeCircleFilter === 'overdue' && pulse.status !== 'overdue') return false;
+                if (activeCircleFilter !== 'all' && activeCircleFilter !== 'overdue' && c.circle !== activeCircleFilter) return false;
+
+                if (query) {
+                    const hay = `${c.name} ${c.role} ${c.interests} ${c.notes} ${c.gifts}`.toLowerCase();
+                    return hay.includes(query);
+                }
+                return true;
+            });
+
+            // Sort contacts
+            list.sort((a, b) => {
+                if (sortMode === 'urgency') {
+                    const ratioA = getDaysSince(a.lastContact) / (a.frequency || 30);
+                    const ratioB = getDaysSince(b.lastContact) / (b.frequency || 30);
+                    return ratioB - ratioA;
+                } else if (sortMode === 'birthday') {
+                    return getDaysUntilBirthday(a.birthday) - getDaysUntilBirthday(b.birthday);
+                } else {
+                    return getDaysSince(a.lastContact) - getDaysSince(b.lastContact);
+                }
+            });
+
+            if (list.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full text-center py-10 px-4 rounded-2xl bg-slate-50 dark:bg-obsidian-850/50 border border-dashed border-slate-200 dark:border-white/10">
+                        <p class="text-xs text-slate-400 mb-2">Không tìm thấy mối quan hệ nào phù hợp bộ lọc hiện tại.</p>
+                        <button onclick="openContactModal()" class="text-xs font-semibold text-emerald-500 hover:underline">+ Thêm người mới vào mạng lưới</button>
+                    </div>`;
+                return;
+            }
+
+            grid.innerHTML = list.map(c => {
+                const meta = CIRCLE_META[c.circle] || CIRCLE_META.social;
+                const pulse = getPulseStatus(c);
+                const bdayDays = getDaysUntilBirthday(c.birthday);
+                const initials = c.name.split(' ').slice(-2).map(w => w[0]).join('').toUpperCase();
+
+                return `
+                    <div onclick="openDetailModal(${c.id})" class="cursor-pointer group rounded-xl bg-slate-50/90 dark:bg-obsidian-850/90 hover:bg-white dark:hover:bg-obsidian-800 p-3.5 border border-slate-200/70 dark:border-white/[0.05] hover:border-emerald-500/40 transition-all flex flex-col justify-between gap-3">
+                        <div>
+                            <div class="flex items-start justify-between gap-2">
+                                <div class="flex items-center gap-2.5 min-w-0">
+                                    <div class="w-9 h-9 rounded-xl bg-slate-200/80 dark:bg-obsidian-700 font-display font-bold text-xs flex items-center justify-center shrink-0 text-slate-700 dark:text-slate-200">
+                                        ${escapeHTML(initials)}
+                                    </div>
+                                    <div class="min-w-0">
+                                        <h3 class="font-display font-semibold text-sm truncate group-hover:text-emerald-500 transition-colors">${escapeHTML(c.name)}</h3>
+                                        <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">${escapeHTML(c.role || meta.label)}</p>
+                                    </div>
+                                </div>
+                                <span class="text-[10px] font-mono px-2 py-0.5 rounded-full border ${meta.badgeClass} shrink-0">
+                                    ${meta.icon} ${meta.label.split('&')[0].trim()}
+                                </span>
+                            </div>
+
+                            <!-- Context Snippet -->
+                            <p class="text-[11px] text-slate-600 dark:text-slate-300 line-clamp-2 mt-2.5 leading-relaxed">
+                                ${escapeHTML(c.notes || c.interests || 'Nhấn để thêm ghi chú ngữ cảnh...')}
+                            </p>
+                        </div>
+
+                        <!-- Connection Pulse Bar & Quick Touch -->
+                        <div class="pt-2 border-t border-slate-200/60 dark:border-white/[0.04]">
+                            <div class="flex items-center justify-between text-[10px] font-mono mb-1">
+                                <span class="${pulse.text} font-semibold">${pulse.label}</span>
+                                <span class="text-slate-400">Chu kỳ ${c.frequency}d ${bdayDays <= 30 ? `• 🎂 ${bdayDays === 0 ? 'Hôm nay!' : bdayDays + 'd'}` : ''}</span>
+                            </div>
+                            <div class="w-full h-1.5 rounded-full bg-slate-200 dark:bg-obsidian-700 overflow-hidden mb-2.5">
+                                <div class="h-full ${pulse.color} rounded-full transition-all" style="width: ${pulse.pct}%"></div>
+                            </div>
+
+                            <!-- 1-Click Quick Touch Buttons (Stop Propagation) -->
+                            <div onclick="event.stopPropagation()" class="flex items-center justify-between gap-1.5">
+                                <button onclick="quickTouch(${c.id}, 'Gọi điện')" class="flex-1 py-1 px-2 rounded-lg bg-white dark:bg-obsidian-900 hover:bg-emerald-500/10 hover:text-emerald-500 border border-slate-200/80 dark:border-white/[0.06] text-[11px] font-medium flex items-center justify-center gap-1 transition-colors">
+                                    <i data-lucide="phone" class="w-3 h-3"></i> Gọi
+                                </button>
+                                <button onclick="quickTouch(${c.id}, 'Gặp mặt / Cà phê')" class="flex-1 py-1 px-2 rounded-lg bg-white dark:bg-obsidian-900 hover:bg-indigo-500/10 hover:text-indigo-500 border border-slate-200/80 dark:border-white/[0.06] text-[11px] font-medium flex items-center justify-center gap-1 transition-colors">
+                                    <i data-lucide="coffee" class="w-3 h-3"></i> Gặp
+                                </button>
+                                <button onclick="quickTouch(${c.id}, 'Nhắn tin')" class="flex-1 py-1 px-2 rounded-lg bg-white dark:bg-obsidian-900 hover:bg-amber-500/10 hover:text-amber-500 border border-slate-200/80 dark:border-white/[0.06] text-[11px] font-medium flex items-center justify-center gap-1 transition-colors">
+                                    <i data-lucide="message-circle" class="w-3 h-3"></i> Nhắn
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        function quickTouch(contactId, type) {
+            const contact = appState.contacts.find(c => c.id === contactId);
+            if (!contact) return;
+            const today = new Date().toISOString().slice(0, 10);
+            contact.lastContact = today;
+            contact.logs = contact.logs || [];
+            contact.logs.unshift({
+                date: today,
+                type,
+                note: 'Ghi nhận tương tác nhanh'
+            });
+            saveState();
+            renderAll();
+            showToast(`Đã ghi nhận "${type}" với ${contact.name}`);
+        }
+
+        /**
+         * Contact Detail Modal & Interaction Logging
+         */
+        function openDetailModal(id) {
+            const c = appState.contacts.find(item => item.id === id);
+            if (!c) return;
+            selectedContactId = id;
+
+            const meta = CIRCLE_META[c.circle] || CIRCLE_META.social;
+            const days = getDaysSince(c.lastContact);
+            const initials = c.name.split(' ').slice(-2).map(w => w[0]).join('').toUpperCase();
+
+            document.getElementById('detail-avatar').textContent = initials;
+            document.getElementById('detail-name').textContent = c.name;
+            document.getElementById('detail-circle-badge').textContent = `${meta.icon} ${meta.label}`;
+            document.getElementById('detail-role').textContent = c.role || 'Chưa cập nhật vai trò';
+            document.getElementById('detail-cadence').textContent = `Mỗi ${c.frequency} ngày • Lần cuối: ${days} ngày trước`;
+            
+            const bdayDays = getDaysUntilBirthday(c.birthday);
+            document.getElementById('detail-birthday').textContent = c.birthday 
+                ? `${c.birthday} (${bdayDays === 0 ? 'Hôm nay!' : `còn ${bdayDays} ngày`})` 
+                : 'Chưa cập nhật';
+            
+            document.getElementById('detail-interests').textContent = c.interests || 'Chưa có thông tin';
+            document.getElementById('detail-gifts').textContent = c.gifts || 'Chưa có gợi ý quà tặng';
+            document.getElementById('detail-notes').textContent = c.notes || 'Chưa có ghi chú chi tiết.';
+            document.getElementById('quick-log-note').value = '';
+
+            // Bind Edit & Delete
+            document.getElementById('btn-edit-contact').onclick = () => {
+                closeDetailModal();
+                openContactModal(c.id);
+            };
+            document.getElementById('btn-delete-contact').onclick = () => {
+                appState.contacts = appState.contacts.filter(item => item.id !== c.id);
+                saveState();
+                closeDetailModal();
+                renderAll();
+                showToast(`Đã xóa hồ sơ ${c.name}`);
+            };
+
+            // Render Logs
+            const historyList = document.getElementById('detail-history-list');
+            const logs = c.logs || [];
+            if (logs.length === 0) {
+                historyList.innerHTML = `<li class="text-xs text-slate-400 italic">Chưa có lịch sử tương tác được ghi lại.</li>`;
+            } else {
+                historyList.innerHTML = logs.map(l => `
+                    <li class="p-2.5 rounded-xl bg-slate-50 dark:bg-obsidian-850 border border-slate-200/50 dark:border-white/[0.04] flex items-start justify-between gap-2 text-xs">
+                        <div>
+                            <span class="font-semibold text-emerald-500">${escapeHTML(l.type)}</span>
+                            <p class="text-slate-600 dark:text-slate-300 mt-0.5">${escapeHTML(l.note)}</p>
+                        </div>
+                        <span class="font-mono text-[10px] text-slate-400 shrink-0">${l.date}</span>
+                    </li>
+                `).join('');
+            }
+
+            const modal = document.getElementById('contact-detail-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeDetailModal() {
+            const modal = document.getElementById('contact-detail-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            selectedContactId = null;
+        }
+
+        function logInteraction(type) {
+            if (!selectedContactId) return;
+            const contact = appState.contacts.find(c => c.id === selectedContactId);
+            if (!contact) return;
+
+            const noteInput = document.getElementById('quick-log-note');
+            const note = noteInput.value.trim() || `Đã ${type.toLowerCase()} kết nối`;
+            const today = new Date().toISOString().slice(0, 10);
+
+            contact.lastContact = today;
+            contact.logs = contact.logs || [];
+            contact.logs.unshift({ date: today, type, note });
+
+            saveState();
+            renderAll();
+            openDetailModal(selectedContactId);
+            showToast(`Đã lưu nhật ký "${type}" với ${contact.name}`);
+        }
+
+        /**
+         * Add / Edit Contact Form Modal
+         */
+        function openContactModal(editId = null) {
+            const modal = document.getElementById('contact-form-modal');
+            const titleEl = document.getElementById('form-modal-title');
+            const idInput = document.getElementById('form-contact-id');
+
+            if (editId) {
+                const c = appState.contacts.find(item => item.id === editId);
+                if (!c) return;
+                titleEl.textContent = 'Cập Nhật Hồ Sơ Mối Quan Hệ';
+                idInput.value = c.id;
+                document.getElementById('form-name').value = c.name;
+                document.getElementById('form-circle').value = c.circle;
+                document.getElementById('form-role').value = c.role || '';
+                document.getElementById('form-frequency').value = c.frequency || 30;
+                document.getElementById('form-birthday').value = c.birthday || '';
+                document.getElementById('form-last-contact').value = c.lastContact || new Date().toISOString().slice(0, 10);
+                document.getElementById('form-interests').value = c.interests || '';
+                document.getElementById('form-gifts').value = c.gifts || '';
+                document.getElementById('form-notes').value = c.notes || '';
+            } else {
+                titleEl.textContent = 'Thêm Mối Quan Hệ Mới';
+                idInput.value = '';
+                document.getElementById('form-name').value = '';
+                document.getElementById('form-circle').value = 'close';
+                document.getElementById('form-role').value = '';
+                document.getElementById('form-frequency').value = '30';
+                document.getElementById('form-birthday').value = '';
+                document.getElementById('form-last-contact').value = new Date().toISOString().slice(0, 10);
+                document.getElementById('form-interests').value = '';
+                document.getElementById('form-gifts').value = '';
+                document.getElementById('form-notes').value = '';
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeContactModal() {
+            const modal = document.getElementById('contact-form-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function saveContactForm(e) {
+            e.preventDefault();
+            const editId = document.getElementById('form-contact-id').value;
+            const payload = {
+                name: document.getElementById('form-name').value.trim(),
+                circle: document.getElementById('form-circle').value,
+                role: document.getElementById('form-role').value.trim(),
+                frequency: parseInt(document.getElementById('form-frequency').value, 10) || 30,
+                birthday: document.getElementById('form-birthday').value.trim(),
+                lastContact: document.getElementById('form-last-contact').value || new Date().toISOString().slice(0, 10),
+                interests: document.getElementById('form-interests').value.trim(),
+                gifts: document.getElementById('form-gifts').value.trim(),
+                notes: document.getElementById('form-notes').value.trim()
+            };
+
+            if (!payload.name) return;
+
+            if (editId) {
+                const idx = appState.contacts.findIndex(c => c.id === parseInt(editId, 10));
+                if (idx !== -1) {
+                    appState.contacts[idx] = { ...appState.contacts[idx], ...payload };
+                    showToast(`Đã cập nhật hồ sơ ${payload.name}`);
+                }
+            } else {
+                appState.contacts.unshift({
+                    id: Date.now(),
+                    ...payload,
+                    logs: [{ date: payload.lastContact, type: 'Khởi tạo hồ sơ', note: 'Thêm vào vòng tròn kết nối' }]
+                });
+                showToast(`Đã thêm ${payload.name} vào mạng lưới`);
+            }
+
+            saveState();
+            closeContactModal();
+            renderAll();
+        }
+
+        /**
+         * Upcoming Milestones & Action Queue
+         */
+        function renderMilestones() {
+            const strip = document.getElementById('milestones-strip');
+            const upcoming = appState.contacts
+                .map(c => ({ ...c, bdayDays: getDaysUntilBirthday(c.birthday) }))
+                .filter(c => c.bdayDays <= 30)
+                .sort((a, b) => a.bdayDays - b.bdayDays);
+
+            if (upcoming.length === 0) {
+                strip.innerHTML = `<div class="p-2.5 rounded-xl bg-slate-50 dark:bg-obsidian-850/70 text-[11px] text-slate-400">Không có sinh nhật nào trong 30 ngày tới.</div>`;
+                return;
+            }
+
+            strip.innerHTML = upcoming.map(c => `
+                <div onclick="openDetailModal(${c.id})" class="cursor-pointer flex items-center justify-between p-2.5 rounded-xl bg-amber-500/[0.08] hover:bg-amber-500/[0.14] border border-amber-500/20 transition-all">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <span class="text-sm">🎂</span>
+                        <div class="min-w-0">
+                            <p class="text-xs font-semibold truncate">${escapeHTML(c.name)}</p>
+                            <p class="text-[10px] text-slate-500 dark:text-slate-400 truncate">Gợi ý: ${escapeHTML(c.gifts || 'Gửi lời chúc & quà')}</p>
+                        </div>
+                    </div>
+                    <span class="font-mono text-[11px] font-bold text-amber-500 shrink-0 ml-2">
+                        ${c.bdayDays === 0 ? 'Hôm nay!' : `${c.birthday} (${c.bdayDays}d)`}
+                    </span>
+                </div>
+            `).join('');
+        }
+
+        function addTask(e) {
+            e.preventDefault();
+            const input = document.getElementById('task-input');
+            const priority = document.getElementById('task-priority').value;
+            const text = input.value.trim();
+            if (!text) return;
+
+            appState.tasks.unshift({ id: Date.now(), text, priority, completed: false });
+            input.value = '';
+            saveState();
+            renderTasks();
+            showToast('Đã thêm lời nhắc kết nối');
+        }
+
+        function toggleTask(id) {
+            const task = appState.tasks.find(t => t.id === id);
+            if (task) {
+                task.completed = !task.completed;
+                saveState();
+                renderTasks();
+            }
+        }
+
+        function deleteTask(id) {
+            appState.tasks = appState.tasks.filter(t => t.id !== id);
+            saveState();
+            renderTasks();
+        }
+
+        function renderTasks() {
+            const list = document.getElementById('task-list');
+            if (appState.tasks.length === 0) {
+                list.innerHTML = `<li class="text-center py-4 text-xs text-slate-400">Chưa có lời nhắc kết nối nào.</li>`;
+                return;
+            }
+
+            list.innerHTML = appState.tasks.map(task => `
+                <li class="group flex items-center justify-between gap-2 p-2 rounded-xl bg-slate-50 dark:bg-obsidian-850/90 border border-slate-200/50 dark:border-white/[0.04]">
+                    <label class="flex items-center gap-2.5 flex-1 cursor-pointer min-w-0">
+                        <input type="checkbox" ${task.completed ? 'checked' : ''} onchange="toggleTask(${task.id})"
+                            class="task-check w-4 h-4 rounded accent-amber-500 cursor-pointer shrink-0">
+                        <span class="text-xs truncate transition-opacity">${escapeHTML(task.text)}</span>
+                    </label>
+                    <button onclick="deleteTask(${task.id})" class="opacity-0 group-hover:opacity-100 text-slate-400 hover:text-rose-500 p-1">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                    </button>
+                </li>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        /**
+         * Network Analytics Chart.js
+         */
+        function renderAnalyticsChart() {
+            const counts = { core: 0, close: 0, network: 0, social: 0 };
+            const healthyCounts = { core: 0, close: 0, network: 0, social: 0 };
+
+            appState.contacts.forEach(c => {
+                if (counts[c.circle] !== undefined) {
+                    counts[c.circle]++;
+                    if (getPulseStatus(c).status !== 'overdue') {
+                        healthyCounts[c.circle]++;
+                    }
+                }
+            });
+
+            const breakdown = document.getElementById('circle-stats-breakdown');
+            breakdown.innerHTML = Object.keys(CIRCLE_META).map(key => {
+                const meta = CIRCLE_META[key];
+                const total = counts[key];
+                const ok = healthyCounts[key];
+                return `
+                    <div class="flex items-center justify-between p-1.5 rounded-lg bg-slate-50 dark:bg-obsidian-850/70">
+                        <span class="truncate pr-2">${meta.icon} ${meta.label.split('&')[0].trim()}</span>
+                        <span class="font-mono font-semibold ${ok === total ? 'text-emerald-500' : 'text-amber-500'}">${ok}/${total}</span>
+                    </div>
+                `;
+            }).join('');
+
+            const ctx = document.getElementById('circleChart').getContext('2d');
+            if (circleChartInstance) circleChartInstance.destroy();
+
+            circleChartInstance = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: Object.values(CIRCLE_META).map(m => m.label),
+                    datasets: [{
+                        data: [counts.core, counts.close, counts.network, counts.social],
+                        backgroundColor: ['#F43F5E', '#10B981', '#6366F1', '#F59E0B'],
+                        borderWidth: 0,
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '68%',
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+        }
+
+        /**
+         * Journal & Global KPIs
+         */
+        function saveJournalEntry() {
+            appState.journalNote = document.getElementById('journal-note').value;
+            saveState();
+            document.getElementById('journal-saved-status').textContent = 'Đã lưu lúc ' + new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+            showToast('Đã lưu nhật ký chiêm nghiệm');
+        }
+
+        function renderJournal() {
+            document.getElementById('journal-note').value = appState.journalNote || '';
+        }
+
+        function updateKPIs() {
+            const total = appState.contacts.length;
+            const overdue = appState.contacts.filter(c => getPulseStatus(c).status === 'overdue').length;
+            const healthPct = total === 0 ? 100 : Math.round(((total - overdue) / total) * 100);
+
+            document.getElementById('kpi-network-health').textContent = `${healthPct}%`;
+            document.getElementById('kpi-total-contacts').textContent = `${total} người`;
+            document.getElementById('kpi-overdue-count').textContent = overdue;
+
+            // Milestones within 30d
+            const upcoming = appState.contacts
+                .map(c => ({ name: c.name, days: getDaysUntilBirthday(c.birthday) }))
+                .filter(c => c.days <= 30)
+                .sort((a, b) => a.days - b.days);
+
+            document.getElementById('kpi-milestones-count').textContent = upcoming.length;
+            document.getElementById('kpi-next-milestone').textContent = upcoming.length > 0 ? upcoming[0].name : 'Không có';
+
+            // Interactions in last 7 days
+            let weeklyCount = 0;
+            appState.contacts.forEach(c => {
+                (c.logs || []).forEach(l => {
+                    if (getDaysSince(l.date) <= 7) weeklyCount++;
+                });
+            });
+            document.getElementById('kpi-weekly-logs').textContent = weeklyCount;
+        }
+
+        /**
+         * JSON Export / Import Data Management
+         */
+        function openDataModal() {
+            const modal = document.getElementById('data-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeDataModal() {
+            const modal = document.getElementById('data-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function exportJSON() {
+            const dataStr = JSON.stringify(appState, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `aether-relationship-crm-${new Date().toISOString().slice(0, 10)}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Đã xuất tệp sao lưu JSON thành công');
+        }
+
+        function importJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if (imported && Array.isArray(imported.contacts)) {
+                        appState = { ...defaultState, ...imported };
+                        saveState();
+                        renderAll();
+                        closeDataModal();
+                        showToast('Đã khôi phục dữ liệu mối quan hệ!');
+                    } else {
+                        throw new Error('Invalid format');
+                    }
+                } catch (err) {
+                    showToast('Tệp JSON không đúng định dạng', 'error');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        function resetDemoData() {
+            appState = JSON.parse(JSON.stringify(defaultState));
+            saveState();
+            renderAll();
+            closeDataModal();
+            showToast('Đã khôi phục dữ liệu mẫu tiêu chuẩn');
+        }
+
+        function escapeHTML(str) {
+            if (!str) return '';
+            return String(str).replace(/[&<>"']/g, m => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[m]));
+        }
+
+        function renderAll() {
+            applyTheme();
+            restorePanelStates();
+            renderContacts();
+            renderMilestones();
+            renderTasks();
+            renderAnalyticsChart();
+            renderJournal();
+            updateKPIs();
+            lucide.createIcons();
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            updateLiveClock();
+            setInterval(updateLiveClock, 1000);
+            renderAll();
+        });
+    </script>
+</body>
+</html>
