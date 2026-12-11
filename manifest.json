@@ -1,0 +1,24 @@
+{
+  "name": "AETHER CRM — Relationship OS",
+  "short_name": "AETHER CRM",
+  "description": "Executive Personal CRM & Dunbar's Circles Relationship Operating System",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#090b10",
+  "theme_color": "#090b10",
+  "categories": [
+    "productivity",
+    "lifestyle",
+    "social"
+  ],
+  "icons": [
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
