@@ -1,833 +1,2258 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="vi" data-theme="dark">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#090b10" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="AETHER CRM" />
-  <meta name="description" content="AETHER CRM — Hệ điều hành quản lý mối quan hệ cá nhân chuẩn Dunbar's Circles" />
-  <title>AETHER CRM — Executive Relationship OS</title>
-
-  <!-- PWA Manifest & Icons -->
-  <link rel="manifest" id="pwa-manifest" href="./manifest.json" />
-  <link rel="icon" type="image/png" href="./icon-512.png" />
-  <link rel="apple-touch-icon" href="./icon-512.png" />
-
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>AETHER CRM — Relationship OS</title>
+  <meta name="description" content="Hệ điều hành quản lý mối quan hệ cá nhân, vòng tròn Dunbar, nhắc gọi hằng tuần và đồng bộ GitHub hoạt động offline.">
+  <meta name="theme-color" content="#090b10" id="metaThemeColor">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="AETHER CRM">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+  <link rel="apple-touch-icon" href="./icon-192.png">
   <style>
+    /* ===== Bảng màu tối mặc định & chế độ sáng (Zero CDN) ===== */
     :root {
-      --bg-base: #090b10;
-      --bg-surface: #111520;
-      --bg-elevated: #171d2c;
-      --bg-hover: #1e2638;
-      --border: rgba(148, 163, 184, 0.14);
-      --border-strong: rgba(56, 189, 248, 0.35);
-      --text-main: #f1f5f9;
-      --text-muted: #94a3b8;
-      --text-dim: #64748b;
-      --accent: #38bdf8;
-      --accent-glow: rgba(56, 189, 248, 0.18);
-      --green: #34d399;
-      --amber: #fbbf24;
-      --red: #fb7185;
-      --indigo: #818cf8;
-      --radius-lg: 18px;
-      --radius-md: 12px;
-      --radius-sm: 8px;
-      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      --bg: #090b10;
+      --bg-elev: #111520;
+      --bg-card: #151a27;
+      --bg-soft: #1b2233;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --ink: #f1f5f9;
+      --muted: #94a3b8;
+      --gold: #d4af37;
+      --gold-soft: rgba(212, 175, 55, 0.16);
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.15);
+      --indigo: #6366f1;
+      --indigo-soft: rgba(99, 102, 241, 0.16);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.16);
+      --rose: #f43f5e;
+      --rose-soft: rgba(244, 63, 94, 0.16);
+      --slate: #64748b;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      --radius: 16px;
+      --radius-sm: 10px;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html[data-theme="light"] {
+      --bg: #f4f3ee;
+      --bg-elev: #ffffff;
+      --bg-card: #ffffff;
+      --bg-soft: #eef0f4;
+      --border: rgba(15, 23, 42, 0.09);
+      --border-strong: rgba(15, 23, 42, 0.18);
+      --ink: #0f172a;
+      --muted: #64748b;
+      --gold: #a88212;
+      --gold-soft: rgba(168, 130, 18, 0.12);
+      --emerald: #059669;
+      --emerald-soft: rgba(5, 150, 105, 0.12);
+      --indigo: #4f46e5;
+      --indigo-soft: rgba(79, 70, 229, 0.12);
+      --amber: #d97706;
+      --amber-soft: rgba(217, 119, 6, 0.12);
+      --rose: #e11d48;
+      --rose-soft: rgba(225, 29, 72, 0.12);
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.07);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; min-height: 100%; }
     body {
-      font-family: var(--font);
-      background: var(--bg-base);
-      color: var(--text-main);
-      min-height: 100vh;
-      line-height: 1.5;
-      overflow-x: hidden;
-      padding-bottom: 76px;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: env(safe-area-inset-bottom, 16px);
     }
 
-    /* Top Executive Bar */
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--bg-soft);
+      color: var(--ink);
+      border-radius: var(--radius-sm);
+      padding: 8px 13px;
+      font-weight: 500;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+    button:hover { border-color: var(--border-strong); }
+    button:active { transform: scale(0.98); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    button.primary {
+      background: linear-gradient(135deg, #d4af37, #b89122);
+      color: #090b10;
+      border-color: transparent;
+      font-weight: 700;
+    }
+    button.primary:hover { filter: brightness(1.06); }
+    button.emerald-btn {
+      background: var(--emerald-soft);
+      color: var(--emerald);
+      border-color: rgba(16, 185, 129, 0.32);
+      font-weight: 600;
+    }
+    button.emerald-btn:hover { background: var(--emerald); color: #090b10; }
+    button.indigo-btn {
+      background: var(--indigo-soft);
+      color: var(--indigo);
+      border-color: rgba(99, 102, 241, 0.35);
+      font-weight: 600;
+    }
+    button.indigo-btn:hover { background: var(--indigo); color: #ffffff; }
+    button.ghost { background: transparent; border-color: var(--border); }
+    button.danger { background: var(--rose-soft); color: var(--rose); border-color: rgba(244,63,94,0.3); }
+    button.sm { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
+    a.phone-chip {
+      display: inline-flex; align-items: center; justify-content: center;
+      text-decoration: none; font-size: 12px; padding: 5px 8px; border-radius: 8px;
+      background: var(--indigo-soft); color: var(--indigo); border: 1px solid rgba(99,102,241,0.3);
+      font-weight: 600;
+    }
+    a.phone-chip:hover { background: var(--indigo); color: #fff; }
+
+    /* ===== Thanh điều hướng trên cùng ===== */
     .topbar {
       position: sticky;
       top: 0;
       z-index: 40;
-      background: rgba(9, 11, 16, 0.88);
       backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      background: color-mix(in srgb, var(--bg) 86%, transparent);
       border-bottom: 1px solid var(--border);
-      padding: 12px 18px;
+      padding: 10px 18px;
+    }
+    .topbar-inner {
+      max-width: 1360px;
+      margin: 0 auto;
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
     }
-    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 11px; }
     .brand-logo {
-      width: 34px; height: 34px; border-radius: 10px;
-      background: linear-gradient(135deg, #0284c7, #38bdf8);
-      display: grid; place-items: center; font-weight: 800; color: #090b10; font-size: 15px;
-      box-shadow: 0 0 18px var(--accent-glow);
+      width: 36px; height: 36px; border-radius: 10px;
+      background: #090b10; border: 1px solid var(--gold-soft);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
     }
-    .brand-title { font-weight: 700; font-size: 15px; letter-spacing: 0.4px; }
-    .brand-sub { font-size: 11px; color: var(--text-muted); display: flex; align-items: center; gap: 6px; }
-    .pwa-badge {
-      font-size: 10px; padding: 1px 6px; border-radius: 99px;
-      background: rgba(52, 211, 153, 0.14); color: var(--green); border: 1px solid rgba(52, 211, 153, 0.3);
+    .brand h1 { margin: 0; font-size: 16px; letter-spacing: 0.06em; font-weight: 800; }
+    .brand span { display: block; font-size: 11px; color: var(--muted); font-weight: 500; }
+    .top-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+    .pill-status {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 10px; border-radius: 999px;
+      font-size: 11px; font-weight: 600;
+      background: var(--emerald-soft); color: var(--emerald);
+      border: 1px solid rgba(16, 185, 129, 0.25);
     }
+    .pill-status.offline { background: var(--amber-soft); color: var(--amber); border-color: rgba(245,158,11,0.3); }
+    .dot-pulse { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
 
-    .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .btn {
-      border: 1px solid var(--border);
-      background: var(--bg-elevated);
-      color: var(--text-main);
-      padding: 7px 12px;
-      border-radius: var(--radius-sm);
-      font-size: 12.5px;
-      font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      transition: 0.18s ease;
-    }
-    .btn:hover { background: var(--bg-hover); border-color: var(--border-strong); }
-    .btn-primary {
-      background: linear-gradient(135deg, #0284c7, #38bdf8);
-      color: #061018;
-      border: none;
-    }
-    .btn-primary:hover { filter: brightness(1.08); }
-    .btn-sm { padding: 5px 9px; font-size: 11.5px; }
+    /* ===== Bố cục chính & Tab ===== */
+    .shell { max-width: 1360px; margin: 0 auto; padding: 16px 18px 44px; }
 
-    /* Container & Bento Grid */
-    .container { max-width: 1380px; margin: 0 auto; padding: 16px; }
+    .nav-tabs {
+      display: flex; gap: 8px; flex-wrap: wrap;
+      margin-bottom: 16px; align-items: center; justify-content: space-between;
+    }
+    .tab-group { display: flex; gap: 6px; flex-wrap: wrap; background: var(--bg-elev); padding: 4px; border-radius: 12px; border: 1px solid var(--border); }
+    .tab-btn { background: transparent; border: none; padding: 7px 14px; font-size: 13px; color: var(--muted); border-radius: 9px; }
+    .tab-btn.active { background: var(--bg-soft); color: var(--ink); font-weight: 700; box-shadow: inset 0 0 0 1px var(--border-strong); }
 
-    .kpi-strip {
+    /* ===== KPI Bento Strip ===== */
+    .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 12px;
       margin-bottom: 16px;
     }
     .kpi-card {
-      background: var(--bg-surface);
+      background: var(--bg-card);
       border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 13px 15px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      transition: border-color 0.15s ease, transform 0.15s ease;
     }
-    .kpi-label { font-size: 11.5px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
-    .kpi-val { font-size: 22px; font-weight: 800; margin-top: 2px; }
-    .kpi-pill { font-size: 11px; padding: 3px 8px; border-radius: 99px; font-weight: 600; }
+    .kpi-card:hover { border-color: var(--gold); transform: translateY(-1px); }
+    .kpi-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 600; }
+    .kpi-val { font-size: 26px; font-weight: 800; margin: 4px 0 2px; letter-spacing: -0.02em; }
+    .kpi-sub { font-size: 12px; color: var(--muted); }
 
+    /* ===== Lưới Bento 12 cột ===== */
     .bento-grid {
       display: grid;
-      grid-template-columns: 1.55fr 1fr;
-      gap: 16px;
+      grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+      gap: 14px;
       align-items: start;
     }
-
     .panel {
-      background: var(--bg-surface);
+      background: var(--bg-card);
       border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
       overflow: hidden;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
-    .panel-header {
-      padding: 14px 16px;
+    .panel-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 13px 16px;
       border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
       cursor: pointer;
       user-select: none;
     }
-    .panel-title { font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
-    .panel-body { padding: 15px 16px; }
+    .panel-head h2 { margin: 0; font-size: 14px; font-weight: 700; letter-spacing: 0.02em; display: flex; align-items: center; gap: 8px; }
+    .panel-head .chev { color: var(--muted); font-size: 12px; transition: transform 0.2s ease; }
     .panel.collapsed .panel-body { display: none; }
-    .panel.collapsed .panel-header { border-bottom: none; }
+    .panel.collapsed .panel-head { border-bottom: none; }
+    .panel.collapsed .chev { transform: rotate(-90deg); }
+    .panel-body { padding: 14px 16px; }
 
-    /* Circle Filter Tabs */
-    .filter-bar { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
-    .tab-chip {
-      padding: 6px 11px; border-radius: 99px; font-size: 12px; font-weight: 600;
-      background: var(--bg-elevated); color: var(--text-muted); border: 1px solid var(--border);
-      cursor: pointer; transition: 0.15s;
+    /* ===== Nhắc liên lạc hằng tuần (Weekly Priority) ===== */
+    .weekly-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 8px; margin-bottom: 10px;
     }
-    .tab-chip.active {
-      background: var(--accent-glow); color: var(--accent); border-color: var(--border-strong);
+    .weekly-controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .weekly-controls select {
+      padding: 4px 8px; font-size: 12px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--bg-elev);
     }
+    .weekly-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px; border-radius: 12px; background: var(--bg-elev);
+      border: 1px solid var(--border); margin-bottom: 8px;
+      transition: border-color 0.15s ease;
+    }
+    .weekly-item:hover { border-color: var(--gold); }
+    .weekly-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; cursor: pointer; }
+    .weekly-rank {
+      width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 800;
+      background: var(--gold-soft); color: var(--gold);
+    }
+    .weekly-info { min-width: 0; flex: 1; }
+    .weekly-name { font-weight: 700; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .weekly-reason { font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .weekly-actions { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
 
-    .search-input, .input, select, textarea {
-      width: 100%;
-      background: var(--bg-base);
-      border: 1px solid var(--border);
-      color: var(--text-main);
-      padding: 9px 12px;
-      border-radius: var(--radius-sm);
+    /* ===== Bộ lọc Dunbar & Tìm kiếm ===== */
+    .circle-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .circle-pill {
+      padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      background: var(--bg-soft); border: 1px solid var(--border); color: var(--muted);
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .circle-pill.active { color: var(--ink); border-color: var(--gold); background: var(--gold-soft); }
+    .circle-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .toolbar input, .toolbar select {
+      padding: 8px 11px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border); background: var(--bg-elev);
       font-size: 13px;
-      font-family: inherit;
-      outline: none;
     }
-    .search-input:focus, .input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+    .toolbar input { flex: 1; min-width: 180px; }
 
-    /* Contact Cards */
-    .contact-grid {
+    /* ===== Thẻ liên hệ (Dunbar Contact Card) ===== */
+    .cards-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
       gap: 11px;
-      margin-top: 12px;
     }
     .contact-card {
-      background: var(--bg-elevated);
+      background: var(--bg-elev);
       border: 1px solid var(--border);
-      border-radius: var(--radius-md);
+      border-radius: 14px;
       padding: 13px;
-      transition: 0.18s;
-      position: relative;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
       gap: 10px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, transform 0.15s ease;
+      position: relative;
     }
     .contact-card:hover { border-color: var(--border-strong); transform: translateY(-1px); }
-    .contact-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; cursor: pointer; }
-    .avatar {
-      width: 38px; height: 38px; border-radius: 11px;
-      display: grid; place-items: center; font-weight: 700; font-size: 14px;
-      background: rgba(56, 189, 248, 0.14); color: var(--accent); flex-shrink: 0;
+    .contact-top { display: flex; gap: 11px; align-items: center; }
+    .av {
+      flex: none; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      font-weight: 800; color: #fff; background-size: cover; background-position: center;
+      border: 2px solid var(--border-strong);
     }
-    .c-name { font-weight: 700; font-size: 14px; color: var(--text-main); }
-    .c-role { font-size: 11.5px; color: var(--text-muted); }
-    .pulse-bar { height: 4px; background: rgba(255,255,255,0.06); border-radius: 99px; overflow: hidden; margin-top: 6px; }
-    .pulse-fill { height: 100%; border-radius: 99px; }
-    .c-meta { display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; color: var(--text-muted); }
-    .c-actions { display: flex; gap: 6px; border-top: 1px solid var(--border); padding-top: 9px; }
+    .av.xs { width: 32px; height: 32px; font-size: 13px; }
+    .av.s { width: 42px; height: 42px; font-size: 16px; }
+    .av.l { width: 68px; height: 68px; font-size: 26px; }
+    .contact-meta { min-width: 0; flex: 1; }
+    .contact-name { font-weight: 700; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .contact-rel { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tag-row { display: flex; flex-wrap: wrap; gap: 5px; }
+    .tag {
+      font-size: 11px; padding: 2px 8px; border-radius: 999px; font-weight: 600;
+      background: var(--bg-soft); color: var(--muted); border: 1px solid var(--border);
+    }
 
-    /* Right Column Widgets */
-    .event-item {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 9px 11px; background: var(--bg-elevated); border-radius: var(--radius-sm);
-      border: 1px solid var(--border); margin-bottom: 8px; font-size: 12.5px;
-    }
-    .health-row { margin-bottom: 11px; }
-    .health-label { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px; }
-    .health-track { height: 8px; background: var(--bg-base); border-radius: 99px; overflow: hidden; }
-    .health-bar { height: 100%; border-radius: 99px; transition: width 0.3s; }
+    /* Thanh nhịp đập kết nối */
+    .pulse-box { display: flex; flex-direction: column; gap: 5px; }
+    .pulse-info { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); }
+    .pulse-track { height: 6px; border-radius: 999px; background: var(--bg-soft); overflow: hidden; }
+    .pulse-fill { height: 100%; border-radius: 999px; transition: width 0.25s ease; }
 
-    /* Modal */
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(3, 5, 9, 0.78); backdrop-filter: blur(6px);
-      display: none; place-items: center; z-index: 60; padding: 14px;
+    .last-log-preview {
+      font-size: 11.5px; color: var(--muted);
+      background: var(--bg-soft); border-radius: 8px; padding: 6px 8px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
-    .modal-backdrop.open { display: grid; }
-    .modal {
-      background: var(--bg-surface); border: 1px solid var(--border-strong);
-      border-radius: var(--radius-lg); width: 100%; max-width: 540px;
-      max-height: 90vh; overflow-y: auto; padding: 18px;
-    }
-    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
-    .form-full { grid-column: 1 / -1; }
-    label { display: block; font-size: 11.5px; color: var(--text-muted); margin-bottom: 4px; font-weight: 600; }
 
-    .log-list { margin-top: 8px; max-height: 140px; overflow-y: auto; }
-    .log-entry { font-size: 12px; padding: 6px 9px; background: var(--bg-base); border-radius: 6px; margin-bottom: 5px; border-left: 2px solid var(--accent); }
-
-    /* Bottom Mobile Nav */
-    .mobile-nav {
-      display: none;
-      position: fixed; bottom: 0; left: 0; right: 0; z-index: 45;
-      background: rgba(17, 21, 32, 0.96); backdrop-filter: blur(12px);
-      border-top: 1px solid var(--border);
-      padding: 8px 12px;
-      justify-content: space-around;
+    .card-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 6px; border-top: 1px solid var(--border); }
+    .btn-ping {
+      font-size: 12px; padding: 5px 10px; border-radius: 8px; font-weight: 600;
+      background: var(--emerald-soft); color: var(--emerald); border: 1px solid rgba(16,185,129,0.28);
+      white-space: nowrap;
     }
-    .nav-item {
-      background: none; border: none; color: var(--text-muted); font-size: 11px;
-      display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; font-weight: 600;
-    }
-    .nav-item.active { color: var(--accent); }
+    .btn-ping:hover { background: var(--emerald); color: #090b10; }
 
-    /* Toast */
-    .toast {
-      position: fixed; bottom: 72px; right: 18px; z-index: 80;
-      background: var(--bg-elevated); border: 1px solid var(--accent);
-      color: var(--text-main); padding: 10px 15px; border-radius: var(--radius-sm);
-      font-size: 12.5px; font-weight: 600; box-shadow: 0 10px 28px rgba(0,0,0,0.45);
-      opacity: 0; transform: translateY(10px); pointer-events: none; transition: 0.22s;
+    /* ===== Sidebar: Radar, SVG Analytics, Journal ===== */
+    .radar-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 9px 10px; border-radius: 10px; background: var(--bg-elev);
+      border: 1px solid var(--border); margin-bottom: 8px; cursor: pointer;
     }
-    .toast.show { opacity: 1; transform: translateY(0); }
+    .radar-item:hover { border-color: var(--gold); }
+    .radar-days {
+      font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px;
+      background: var(--gold-soft); color: var(--gold); white-space: nowrap;
+    }
 
-    @media (max-width: 900px) {
-      .kpi-strip { grid-template-columns: repeat(2, 1fr); }
+    .svg-chart-wrap { display: flex; align-items: center; gap: 16px; margin-bottom: 12px; }
+    .circle-bar-row { margin-bottom: 9px; }
+    .circle-bar-head { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px; }
+    .circle-bar-track { height: 7px; border-radius: 999px; background: var(--bg-soft); overflow: hidden; }
+    .circle-bar-fill { height: 100%; border-radius: 999px; }
+
+    .journal-form { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+    .journal-form textarea {
+      width: 100%; resize: vertical; min-height: 62px; padding: 9px 11px;
+      border-radius: 10px; border: 1px solid var(--border); background: var(--bg-elev); font-size: 13px;
+    }
+    .journal-entry {
+      padding: 9px 10px; border-radius: 10px; background: var(--bg-elev);
+      border: 1px solid var(--border); margin-bottom: 7px; font-size: 12.5px;
+      display: flex; justify-content: space-between; gap: 8px; align-items: flex-start;
+    }
+    .journal-entry small { display: block; color: var(--muted); font-size: 11px; margin-bottom: 2px; }
+
+    /* ===== Gia phả (Tree View) ===== */
+    #treeWrap {
+      overflow: auto; border: 1px dashed var(--border-strong); border-radius: 14px;
+      padding: 18px; min-height: 420px; max-height: 74vh; background: var(--bg-elev);
+    }
+    #tree { position: relative; margin: 0 auto; }
+    #tree svg { position: absolute; left: 0; top: 0; pointer-events: none; }
+    .tree-node {
+      position: absolute; width: 166px; height: 88px;
+      border: 2px solid var(--border-strong); border-radius: 12px;
+      background: var(--bg-card); padding: 8px; cursor: pointer;
+      display: flex; gap: 8px; align-items: center;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.22);
+      transition: transform 0.14s ease;
+    }
+    .tree-node:hover { transform: translateY(-2px); }
+    .tree-node.me { outline: 3px solid var(--gold); }
+    .tree-node .txt { min-width: 0; flex: 1; }
+    .tree-node b { display: block; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tree-node span { display: block; font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* ===== PWA & GitHub Sync View ===== */
+    .pwa-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; }
+    .pwa-item { background: var(--bg-elev); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+    .pwa-item h3 { margin: 0 0 6px; font-size: 14px; }
+    .pwa-item p { margin: 0; font-size: 12.5px; color: var(--muted); }
+    .badge-ok { display: inline-block; margin-top: 8px; font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: var(--emerald-soft); color: var(--emerald); }
+    .badge-warn { display: inline-block; margin-top: 8px; font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: var(--amber-soft); color: var(--amber); }
+
+    .sync-box {
+      background: var(--bg-elev); border: 1px solid var(--border); border-radius: 14px; padding: 16px;
+    }
+    .sync-box label { display: block; font-size: 12px; color: var(--muted); margin-top: 10px; font-weight: 600; }
+    .sync-box input, .sync-box select {
+      width: 100%; padding: 8px 10px; margin-top: 4px;
+      border-radius: 9px; border: 1px solid var(--border); background: var(--bg-card); font-size: 13px;
+    }
+    .input-with-btn { display: flex; gap: 6px; margin-top: 4px; }
+    .input-with-btn input { margin-top: 0; flex: 1; }
+    .sync-status-bar {
+      margin-top: 12px; padding: 10px 12px; border-radius: 10px; font-size: 12.5px;
+      background: var(--bg-soft); border: 1px solid var(--border); color: var(--muted);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .sync-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+
+    /* ===== Modal chi tiết hồ sơ & Modal Chạm Kết Nối nhanh ===== */
+    dialog {
+      border: 1px solid var(--border-strong); border-radius: 18px;
+      padding: 18px; width: min(560px, 95vw); max-height: 92vh; overflow: auto;
+      background: var(--bg-card); color: var(--ink); box-shadow: 0 24px 60px rgba(0,0,0,0.6);
+    }
+    dialog.compact-dlg { width: min(450px, 94vw); }
+    dialog::backdrop { background: rgba(0, 0, 0, 0.65); backdrop-filter: blur(4px); }
+    dialog h3 { margin: 0 0 12px; font-size: 17px; }
+    dialog h4 { margin: 16px 0 8px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--gold); border-bottom: 1px solid var(--border); padding-bottom: 5px; }
+    dialog label { display: block; font-size: 12px; color: var(--muted); margin-top: 9px; font-weight: 600; }
+    dialog input, dialog select, dialog textarea {
+      width: 100%; padding: 8px 10px; margin-top: 4px;
+      border-radius: 9px; border: 1px solid var(--border); background: var(--bg-elev); font-size: 13px;
+    }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .photo-row { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; }
+    .log-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+    .log-grid .full { grid-column: 1 / -1; }
+    .log-item {
+      display: flex; gap: 8px; align-items: flex-start; padding: 7px 0;
+      border-bottom: 1px solid var(--border); font-size: 12.5px;
+    }
+    .log-item .d { flex: none; color: var(--muted); width: 78px; font-size: 11.5px; }
+    .log-item .t { flex: 1; }
+    .chk-row { display: flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 12.5px; color: var(--ink); }
+    .chk-row input { width: auto; margin: 0; }
+    .dlg-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--border); }
+    .dlg-actions .danger { margin-right: auto; }
+
+    /* Chip chọn hình thức trong Modal Chạm Kết Nối */
+    .type-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .type-chip {
+      padding: 6px 11px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
+      background: var(--bg-elev); border: 1px solid var(--border); color: var(--muted);
+    }
+    .type-chip.active { background: var(--emerald-soft); color: var(--emerald); border-color: var(--emerald); }
+    .ping-header {
+      display: flex; align-items: center; gap: 12px;
+      padding: 10px 12px; border-radius: 12px;
+      background: var(--bg-elev); border: 1px solid var(--border); margin-bottom: 12px;
+    }
+
+    /* Toast thông báo */
+    #toast {
+      position: fixed; bottom: 22px; right: 22px; z-index: 90;
+      background: var(--bg-card); color: var(--ink);
+      border: 1px solid var(--gold); border-radius: 12px;
+      padding: 10px 16px; font-size: 13px; font-weight: 600;
+      box-shadow: var(--shadow); opacity: 0; pointer-events: none;
+      transform: translateY(10px); transition: opacity 0.2s ease, transform 0.2s ease;
+      max-width: min(360px, 90vw);
+    }
+    #toast.show { opacity: 1; transform: translateY(0); }
+
+    .empty { text-align: center; padding: 24px 12px; color: var(--muted); font-size: 13px; }
+
+    /* ===== Responsive cho điện thoại & máy tính bảng ===== */
+    @media (max-width: 980px) {
       .bento-grid { grid-template-columns: 1fr; }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
-    @media (max-width: 600px) {
-      .mobile-nav { display: flex; }
-      .hide-mobile { display: none; }
-      .form-grid { grid-template-columns: 1fr; }
+    @media (max-width: 560px) {
+      .topbar { padding: 10px 12px; }
+      .shell { padding: 12px 12px 32px; }
+      .form-row { grid-template-columns: 1fr; }
+      .kpi-val { font-size: 22px; }
     }
   </style>
 </head>
 <body>
 
-  <header class="topbar">
+<header class="topbar">
+  <div class="topbar-inner">
     <div class="brand">
-      <div class="brand-logo">Æ</div>
+      <div class="brand-logo" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="12" r="9.5" stroke="#d4af37" stroke-width="1.3" opacity="0.7"/>
+          <circle cx="12" cy="12" r="5.8" stroke="#6366f1" stroke-width="1.3" opacity="0.85"/>
+          <circle cx="12" cy="12" r="2.4" fill="#d4af37"/>
+          <circle cx="18.6" cy="5.8" r="1.8" fill="#d4af37"/>
+          <circle cx="6.2" cy="17.2" r="1.6" fill="#10b981"/>
+        </svg>
+      </div>
       <div>
-        <div class="brand-title">AETHER CRM <span class="pwa-badge" id="pwaStatus">PWA READY</span></div>
-        <div class="brand-sub">Dunbar Relationship OS • Offline Ready</div>
+        <h1>AETHER CRM</h1>
+        <span>Relationship OS · Quản lý mối quan hệ cá nhân</span>
       </div>
     </div>
+
     <div class="top-actions">
-      <button class="btn btn-primary" onclick="openContactModal()">+ Thêm kết nối</button>
-      <button class="btn hide-mobile" id="installBtn" style="display:none" onclick="installPWA()">📲 Cài App</button>
-      <button class="btn hide-mobile" onclick="exportData()">⬇ JSON</button>
-      <label class="btn hide-mobile" style="margin:0;cursor:pointer">
-        ⬆ Nhập <input type="file" accept=".json" hidden onchange="importData(event)" />
-      </label>
+      <span class="pill-status" id="netBadge"><i class="dot-pulse"></i><b id="netText">Online · PWA</b></span>
+      <button id="btnQuickSync" class="sm indigo-btn" title="Đồng bộ nhanh với GitHub">☁️ Đồng bộ</button>
+      <button id="btnInstall" class="sm" hidden>📲 Cài App</button>
+      <button id="btnTheme" class="sm ghost" title="Đổi giao diện sáng/tối">☀️ Sáng</button>
+      <button id="btnExport" class="sm ghost">Xuất JSON</button>
+      <button id="btnImport" class="sm ghost">Nhập JSON</button>
+      <button id="btnAdd" class="primary sm">+ Thêm người</button>
     </div>
-  </header>
+  </div>
+</header>
 
-  <main class="container">
-    <!-- KPI Strip -->
-    <section class="kpi-strip">
-      <div class="kpi-card">
-        <div>
-          <div class="kpi-label">Tổng mạng lưới</div>
-          <div class="kpi-val" id="kpiTotal">0</div>
-        </div>
-        <span class="kpi-pill" style="background:rgba(56,189,248,0.14);color:var(--accent)">Dunbar OS</span>
-      </div>
-      <div class="kpi-card">
-        <div>
-          <div class="kpi-label">Nhịp kết nối tốt</div>
-          <div class="kpi-val" id="kpiHealthy" style="color:var(--green)">0</div>
-        </div>
-        <span class="kpi-pill" style="background:rgba(52,211,153,0.14);color:var(--green)">Đúng hạn</span>
-      </div>
-      <div class="kpi-card">
-        <div>
-          <div class="kpi-label">Cần hâm nóng</div>
-          <div class="kpi-val" id="kpiDue" style="color:var(--amber)">0</div>
-        </div>
-        <span class="kpi-pill" style="background:rgba(251,191,36,0.14);color:var(--amber)">Chú ý</span>
-      </div>
-      <div class="kpi-card">
-        <div>
-          <div class="kpi-label">Sinh nhật 30 ngày</div>
-          <div class="kpi-val" id="kpiBirthdays" style="color:var(--indigo)">0</div>
-        </div>
-        <span class="kpi-pill" style="background:rgba(129,140,248,0.14);color:var(--indigo)">Sắp tới</span>
-      </div>
-    </section>
+<input type="file" id="fileIn" accept=".json" hidden>
+<input type="file" id="photoIn" accept="image/*" hidden>
 
-    <div class="bento-grid">
-      <!-- Left Column: Dunbar Circles & Directory -->
-      <div id="sec-network">
-        <div class="panel" id="panel-circles">
-          <div class="panel-header" onclick="togglePanel('panel-circles')">
-            <div class="panel-title">🌐 Vòng tròn Dunbar & Nhịp đập Kết nối</div>
-            <span style="font-size:12px;color:var(--text-muted)">Thu gọn ▾</span>
-          </div>
-          <div class="panel-body">
-            <div class="filter-bar" id="circleTabs">
-              <button class="tab-chip active" data-circle="all">Tất cả</button>
-              <button class="tab-chip" data-circle="core">💎 Gia đình & Cốt lõi (5)</button>
-              <button class="tab-chip" data-circle="close">🔥 Bạn thân & Đồng môn (15)</button>
-              <button class="tab-chip" data-circle="mentor">🧭 Đối tác & Cố vấn (50)</button>
-              <button class="tab-chip" data-circle="social">🤝 Xã giao (150)</button>
-            </div>
-            <input type="search" class="search-input" id="searchInput" placeholder="Tìm tên, vai trò, sở thích, ý tưởng quà tặng..." oninput="renderContacts()" />
-            <div class="contact-grid" id="contactGrid"></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Right Column: Upcoming Dates, Analytics & Gratitude -->
-      <div id="sec-insights">
-        <div class="panel" id="panel-dates">
-          <div class="panel-header" onclick="togglePanel('panel-dates')">
-            <div class="panel-title">🎂 Dịp quan trọng & Sinh nhật sắp tới</div>
-            <span style="font-size:12px;color:var(--text-muted)">▾</span>
-          </div>
-          <div class="panel-body" id="upcomingList"></div>
-        </div>
-
-        <div class="panel" id="panel-health">
-          <div class="panel-header" onclick="togglePanel('panel-health')">
-            <div class="panel-title">📊 Sức khỏe từng vòng tròn</div>
-            <span style="font-size:12px;color:var(--text-muted)">▾</span>
-          </div>
-          <div class="panel-body" id="healthChart"></div>
-        </div>
-
-        <div class="panel" id="panel-gratitude">
-          <div class="panel-header" onclick="togglePanel('panel-gratitude')">
-            <div class="panel-title">✍️ Nhật ký biết ơn & Chiêm nghiệm</div>
-            <span style="font-size:12px;color:var(--text-muted)">▾</span>
-          </div>
-          <div class="panel-body">
-            <textarea id="gratitudeInput" rows="2" placeholder="Hôm nay ai đã giúp đỡ hoặc mang lại năng lượng tích cực cho bạn?"></textarea>
-            <div style="display:flex;justify-content:flex-end;margin-top:8px">
-              <button class="btn btn-primary btn-sm" onclick="addGratitude()">Lưu ghi chú</button>
-            </div>
-            <div class="log-list" id="gratitudeList"></div>
-          </div>
-        </div>
-      </div>
+<main class="shell">
+  <!-- KPI Strip -->
+  <section class="kpi-grid" aria-label="Tổng quan mạng lưới">
+    <div class="kpi-card" id="kpiAll">
+      <div class="kpi-label">Tổng mạng lưới</div>
+      <div class="kpi-val" id="valTotal">0</div>
+      <div class="kpi-sub">Người trong hệ thống</div>
     </div>
-  </main>
+    <div class="kpi-card" id="kpiHealth">
+      <div class="kpi-label">Sức khỏe kết nối</div>
+      <div class="kpi-val" id="valHealth" style="color:var(--emerald)">100%</div>
+      <div class="kpi-sub">Nhịp đập trung bình</div>
+    </div>
+    <div class="kpi-card" id="kpiDue">
+      <div class="kpi-label">Cần kết nối ngay</div>
+      <div class="kpi-val" id="valDue" style="color:var(--rose)">0</div>
+      <div class="kpi-sub">Nhấn để lọc người quá hạn</div>
+    </div>
+    <div class="kpi-card" id="kpiSoon">
+      <div class="kpi-label">Dịp quan trọng (30 ngày)</div>
+      <div class="kpi-val" id="valSoon" style="color:var(--gold)">0</div>
+      <div class="kpi-sub">Sinh nhật & sự kiện sắp tới</div>
+    </div>
+  </section>
 
-  <!-- Mobile Bottom Navigation -->
-  <nav class="mobile-nav">
-    <button class="nav-item active" onclick="switchMobileView('network', this)">🌐<span>Mạng lưới</span></button>
-    <button class="nav-item" onclick="switchMobileView('insights', this)">📊<span>Phân tích</span></button>
-    <button class="nav-item" onclick="openContactModal()">➕<span>Thêm mới</span></button>
-    <button class="nav-item" onclick="exportData()">💾<span>Sao lưu</span></button>
-  </nav>
+  <!-- Tabs -->
+  <div class="nav-tabs">
+    <div class="tab-group">
+      <button class="tab-btn active" data-tab="crm">Trung tâm CRM / Dunbar</button>
+      <button class="tab-btn" data-tab="tree">Sơ đồ Gia phả</button>
+      <button class="tab-btn" data-tab="pwa">☁️ Đồng bộ GitHub & PWA</button>
+    </div>
+    <button class="sm ghost" id="btnToggleAllPanels">Thu gọn / Mở bảng phụ</button>
+  </div>
 
-  <!-- Rich Contact Modal -->
-  <div class="modal-backdrop" id="contactModal">
-    <div class="modal">
-      <div style="display:flex;justify-content:space-between;align-items:center">
-        <h3 id="modalTitle" style="font-size:16px">Hồ sơ kết nối</h3>
-        <button class="btn btn-sm" onclick="closeContactModal()">✕</button>
-      </div>
-      <form id="contactForm" onsubmit="saveContact(event)">
-        <input type="hidden" id="cId" />
-        <div class="form-grid">
-          <div>
-            <label>Họ và tên *</label>
-            <input class="input" id="cName" required placeholder="VD: Bố / Minh Anh" />
-          </div>
-          <div>
-            <label>Vòng tròn Dunbar</label>
-            <select id="cCircle">
-              <option value="core">💎 Gia đình & Cốt lõi</option>
-              <option value="close">🔥 Bạn thân & Đồng môn</option>
-              <option value="mentor">🧭 Đối tác & Cố vấn</option>
-              <option value="social">🤝 Xã giao</option>
+  <!-- VIEW 1: CRM BENTO DASHBOARD -->
+  <section id="view-crm" class="bento-grid">
+    <div>
+      <div class="panel" data-panel="directory">
+        <div class="panel-head">
+          <h2>🌐 Vòng tròn Dunbar & Nhịp đập Kết nối</h2>
+          <span class="chev">▼</span>
+        </div>
+        <div class="panel-body">
+          <div class="circle-pills" id="circlePills"></div>
+          <div class="toolbar">
+            <input id="search" placeholder="Tìm tên, sở thích, ghi chú, thành phố...">
+            <select id="filterPulse">
+              <option value="">Mọi nhịp đập</option>
+              <option value="weekly">📞 Ưu tiên gọi tuần này</option>
+              <option value="overdue">🔴 Cần liên lạc ngay</option>
+              <option value="warning">🟡 Sắp đến hạn</option>
+              <option value="healthy">🟢 Đang khỏe mạnh</option>
+            </select>
+            <select id="sortBy">
+              <option value="priority">Ưu tiên cần liên lạc</option>
+              <option value="name">Tên A → Z</option>
+              <option value="birthday">Sinh nhật gần nhất</option>
             </select>
           </div>
-          <div>
-            <label>Vai trò / Bối cảnh</label>
-            <input class="input" id="cRole" placeholder="VD: Gia đình, Bạn đại học..." />
-          </div>
-          <div>
-            <label>Chu kỳ liên lạc mục tiêu (ngày)</label>
-            <input class="input" type="number" id="cCadence" min="1" max="365" value="7" />
-          </div>
-          <div>
-            <label>Ngày sinh (MM-DD hoặc YYYY-MM-DD)</label>
-            <input class="input" type="date" id="cBirthday" />
-          </div>
-          <div>
-            <label>Lần liên lạc gần nhất</label>
-            <input class="input" type="date" id="cLastContact" />
-          </div>
-          <div class="form-full">
-            <label>Sở thích & Chủ đề quan tâm</label>
-            <input class="input" id="cInterests" placeholder="VD: Cà phê, bóng đá, công nghệ, đọc sách..." />
-          </div>
-          <div class="form-full">
-            <label>Ý tưởng quà tặng & Ghi chú gia đình</label>
-            <textarea id="cNotes" rows="2" placeholder="Ghi nhớ điều quan trọng về người này..."></textarea>
-          </div>
+          <div class="cards-grid" id="cardsGrid"></div>
         </div>
+      </div>
+    </div>
 
-        <div id="historySection" style="margin-top:12px;display:none">
-          <label>Lịch sử tương tác gần đây</label>
-          <div class="log-list" id="cLogs"></div>
+    <aside>
+      <!-- BƯỚC 2: NHẮC LIÊN LẠC HẰNG TUẦN (3-5 NGƯỜI ƯU TIÊN CUỐI TUẦN) -->
+      <div class="panel" data-panel="weekly">
+        <div class="panel-head">
+          <h2>📞 Nhắc Liên Lạc Hằng Tuần</h2>
+          <span class="chev">▼</span>
         </div>
+        <div class="panel-body">
+          <div class="weekly-bar">
+            <div class="weekly-controls">
+              <select id="weeklyLimit" title="Số người ưu tiên mỗi tuần">
+                <option value="3">Top 3 người</option>
+                <option value="4">Top 4 người</option>
+                <option value="5" selected>Top 5 người</option>
+              </select>
+              <select id="weeklyScope" title="Phạm vi vòng tròn">
+                <option value="all">Mọi vòng tròn</option>
+                <option value="inner">Cốt lõi & Bạn thân</option>
+                <option value="core">Chỉ Gia đình & Cốt lõi</option>
+              </select>
+            </div>
+            <button id="btnCopyWeekly" class="sm ghost" type="button" title="Sao chép danh sách cuối tuần">📋 Chép</button>
+          </div>
+          <div id="weeklyList"></div>
+        </div>
+      </div>
 
-        <div style="display:flex;justify-content:space-between;margin-top:15px;gap:8px">
-          <button type="button" class="btn btn-sm" id="deleteBtn" style="color:var(--red);display:none" onclick="deleteContact()">🗑 Xóa</button>
-          <div style="display:flex;gap:8px;margin-left:auto">
-            <button type="button" class="btn" onclick="closeContactModal()">Hủy</button>
-            <button type="submit" class="btn btn-primary">Lưu hồ sơ</button>
+      <!-- Radar 30 ngày -->
+      <div class="panel" data-panel="radar">
+        <div class="panel-head">
+          <h2>🎂 Radar Dịp Quan Trọng (30 ngày)</h2>
+          <span class="chev">▼</span>
+        </div>
+        <div class="panel-body" id="radarList"></div>
+      </div>
+
+      <!-- Phân tích mạng lưới (Pure SVG) -->
+      <div class="panel" data-panel="analytics">
+        <div class="panel-head">
+          <h2>📊 Phân Tích Sức Khỏe Vòng Tròn</h2>
+          <span class="chev">▼</span>
+        </div>
+        <div class="panel-body" id="analyticsBox"></div>
+      </div>
+
+      <!-- Nhật ký lòng biết ơn -->
+      <div class="panel" data-panel="journal">
+        <div class="panel-head">
+          <h2>✍️ Chiêm Nghiệm & Lòng Biết Ơn</h2>
+          <span class="chev">▼</span>
+        </div>
+        <div class="panel-body">
+          <div class="journal-form">
+            <textarea id="journalInput" placeholder="Hôm nay bạn biết ơn ai hoặc nhớ điều gì đẹp về một mối quan hệ?"></textarea>
+            <button id="btnAddJournal" class="primary sm">Lưu dòng chiêm nghiệm</button>
+          </div>
+          <div id="journalList"></div>
+        </div>
+      </div>
+    </aside>
+  </section>
+
+  <!-- VIEW 2: FAMILY TREE -->
+  <section id="view-tree" hidden>
+    <div class="panel">
+      <div class="panel-head">
+        <h2>🌳 Sơ Đồ Gia Phả & Liên Kết Huyết Thống / Gia Đình</h2>
+        <span style="font-size:12px;color:var(--muted)">Nhấn vào từng thẻ để xem & chỉnh sửa</span>
+      </div>
+      <div class="panel-body">
+        <div id="treeWrap"><div id="tree"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW 3: GITHUB SYNC & PWA -->
+  <section id="view-pwa" hidden>
+    <!-- BƯỚC 1: ĐỒNG BỘ NHANH GITHUB GIST / REPO -->
+    <div class="panel">
+      <div class="panel-head">
+        <h2>☁️ Đồng Bộ Nhanh GitHub (Máy tính bảng ↔ Điện thoại)</h2>
+        <span id="syncModeTag" class="badge-ok" style="margin:0">Gist Bí Mật</span>
+      </div>
+      <div class="panel-body">
+        <div class="sync-box">
+          <div class="form-row">
+            <label>Chế độ lưu trữ trên GitHub
+              <select id="ghMode">
+                <option value="gist">GitHub Secret Gist (Khuyên dùng — Gọn & riêng tư)</option>
+                <option value="repo">GitHub Repository (Lưu thành file JSON trong repo)</option>
+              </select>
+            </label>
+            <label>Tên tệp dữ liệu
+              <input id="ghFile" placeholder="aether-crm-data.json" value="aether-crm-data.json">
+            </label>
+          </div>
+
+          <label>GitHub Personal Access Token (PAT — chỉ lưu cục bộ trên máy này)</label>
+          <div class="input-with-btn">
+            <input id="ghToken" type="password" placeholder="ghp_... hoặc github_pat_..." autocomplete="off">
+            <button id="btnToggleToken" type="button" class="sm ghost">👁️ Hiện</button>
+          </div>
+          <small style="color:var(--muted);display:block;margin-top:4px">
+            Tạo tại GitHub → Settings → Developer settings → Personal access tokens (chọn quyền <b>gist</b> cho chế độ Gist, hoặc quyền <b>repo</b> cho chế độ Repository).
+          </small>
+
+          <!-- Cấu hình riêng cho Gist -->
+          <div id="ghGistFields">
+            <label>Gist ID (Để trống lần đầu — app tự tạo Secret Gist và điền ID cho bạn)
+              <input id="ghGistId" placeholder="Tự động tạo khi bấm Đẩy lên lần đầu...">
+            </label>
+          </div>
+
+          <!-- Cấu hình riêng cho Repo -->
+          <div id="ghRepoFields" hidden>
+            <div class="form-row">
+              <label>GitHub Username / Owner
+                <input id="ghOwner" placeholder="vd: nguyenminhthaisik63-debug">
+              </label>
+              <label>Tên Repository
+                <input id="ghRepo" placeholder="vd: crm-backup">
+              </label>
+            </div>
+            <label>Nhánh (Branch)
+              <input id="ghBranch" placeholder="main" value="main">
+            </label>
+          </div>
+
+          <div class="sync-actions">
+            <button id="btnSaveSyncCfg" type="button" class="sm">💾 Lưu cấu hình</button>
+            <button id="btnSyncSmart" type="button" class="primary sm">🔄 Đồng bộ thông minh</button>
+            <button id="btnSyncPush" type="button" class="emerald-btn sm">⬆️ Đẩy lên GitHub</button>
+            <button id="btnSyncPull" type="button" class="indigo-btn sm">⬇️ Kéo từ GitHub về</button>
+            <button id="btnUndoPull" type="button" class="sm ghost" hidden>↩️ Hoàn tác lần kéo gần nhất</button>
+          </div>
+
+          <div class="sync-status-bar">
+            <span id="syncStatusText">Chưa đồng bộ lần nào.</span>
+            <span id="localUpdatedText" style="font-size:11.5px"></span>
           </div>
         </div>
-      </form>
+      </div>
+    </div>
+
+    <!-- PWA DIAGNOSTICS & JSON BACKUP -->
+    <div class="panel">
+      <div class="panel-head">
+        <h2>📱 Trạng Thái PWA (APK) & Sao Lưu Tệp JSON</h2>
+      </div>
+      <div class="panel-body">
+        <div class="pwa-grid">
+          <div class="pwa-item">
+            <h3>1. Kết nối HTTPS / Origin</h3>
+            <p id="pwaOriginDesc">Kiểm tra môi trường chạy hiện tại.</p>
+            <span id="pwaOriginBadge" class="badge-warn">Đang kiểm tra...</span>
+          </div>
+          <div class="pwa-item">
+            <h3>2. Tệp cấu hình Manifest</h3>
+            <p>Liên kết <code>./manifest.json</code> kèm icon 192×192, 512×512 và maskable chuẩn Android.</p>
+            <span id="pwaManifestBadge" class="badge-ok">Đã tích hợp sẵn</span>
+          </div>
+          <div class="pwa-item">
+            <h3>3. Service Worker (Offline)</h3>
+            <p id="pwaSwDesc">Lưu bộ nhớ đệm để ứng dụng chạy hoàn toàn không cần Internet.</p>
+            <span id="pwaSwBadge" class="badge-warn">Đang kiểm tra...</span>
+          </div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:16px">
+          <button id="btnExport2" class="primary sm">⬇️ Xuất bản sao lưu JSON</button>
+          <button id="btnImport2" class="sm">⬆️ Nhập dữ liệu JSON (Hỗ trợ cả bản cũ)</button>
+          <button id="btnRefreshCache" class="ghost sm">🔄 Làm mới bộ nhớ đệm Offline</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- MODAL CHẠM KẾT NỐI NHANH + THÊM NỘI DUNG BUỔI KẾT NỐI -->
+<dialog id="pingDlg" class="compact-dlg">
+  <h3>⚡ Ghi nhận buổi kết nối</h3>
+  <div class="ping-header">
+    <div id="pingAvatarWrap"></div>
+    <div style="min-width:0;flex:1">
+      <div id="pingName" style="font-weight:800;font-size:15px"></div>
+      <div id="pingSub" style="font-size:12px;color:var(--muted)"></div>
     </div>
   </div>
 
-  <div class="toast" id="toast"></div>
+  <label>Hình thức kết nối</label>
+  <div class="type-chips" id="pingTypeChips">
+    <button type="button" class="type-chip active" data-type="Gọi điện">📞 Gọi điện</button>
+    <button type="button" class="type-chip" data-type="Gặp mặt">🤝 Gặp mặt</button>
+    <button type="button" class="type-chip" data-type="Nhắn tin">💬 Nhắn tin</button>
+    <button type="button" class="type-chip" data-type="Quà tặng / Khác">🎁 Khác</button>
+  </div>
 
-  <script>
-    const STORAGE_KEY = 'aether_crm_v2';
-    const CIRCLES = {
-      core:   { label: 'Gia đình & Cốt lõi', color: '#38bdf8', defaultCadence: 5 },
-      close:  { label: 'Bạn thân & Đồng môn', color: '#34d399', defaultCadence: 14 },
-      mentor: { label: 'Đối tác & Cố vấn', color: '#818cf8', defaultCadence: 30 },
-      social: { label: 'Xã giao', color: '#fbbf24', defaultCadence: 60 }
-    };
+  <label>Ngày kết nối
+    <input id="pDate" type="date">
+  </label>
 
-    const todayStr = () => new Date().toISOString().slice(0, 10);
-    const daysAgoStr = (n) => {
-      const d = new Date(); d.setDate(d.getDate() - n);
-      return d.toISOString().slice(0, 10);
-    };
+  <label>Nội dung buổi kết nối (có thể để trống nếu muốn lưu nhanh)
+    <textarea id="pText" rows="3" placeholder="Ví dụ: Gọi hỏi thăm sức khỏe cuối tuần, trao đổi kế hoạch tháng tới..."></textarea>
+  </label>
 
-    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || {
-      contacts: [
-        {
-          id: '1', name: 'Gia đình (Bố Mẹ & Anh)', circle: 'core', role: 'Gia đình ruột thịt',
-          cadence: 7, birthday: '1975-05-15', lastContact: daysAgoStr(2),
-          interests: 'Sức khỏe, gia vị thực phẩm, công việc IT',
-          notes: 'Gọi điện hỏi thăm vào mỗi cuối tuần.',
-          logs: [{ date: daysAgoStr(2), note: 'Gọi video cuối tuần hỏi thăm sức khỏe cả nhà' }]
-        },
-        {
-          id: '2', name: 'Nhóm Đồng Môn & Bóng Đá', circle: 'close', role: 'Bạn học & Thể thao',
-          cadence: 7, birthday: '2006-09-04', lastContact: daysAgoStr(6),
-          interests: 'Bóng đá thứ 7, Sambo, lập trình',
-          notes: 'Tập luyện và giao lưu hàng tuần.',
-          logs: [{ date: daysAgoStr(6), note: 'Đá bóng giao hữu cuối tuần' }]
-        },
-        {
-          id: '3', name: 'Cố vấn Học thuật', circle: 'mentor', role: 'Giảng viên hướng dẫn',
-          cadence: 21, birthday: '1982-11-20', lastContact: daysAgoStr(24),
-          interests: 'An ninh thông tin, nghiên cứu khoa học',
-          notes: 'Trao đổi định hướng đề tài nghiên cứu.',
-          logs: [{ date: daysAgoStr(24), note: 'Thảo luận đề cương bài viết khoa học' }]
-        }
-      ],
-      gratitude: [
-        { date: todayStr(), text: 'Biết ơn gia đình luôn động viên từ xa và những người bạn đồng hành trong học tập.' }
-      ],
-      collapsed: {}
-    };
+  <div class="dlg-actions">
+    <button id="btnPingOpenFull" type="button" class="ghost sm" style="margin-right:auto">Mở hồ sơ đầy đủ</button>
+    <button id="btnPingCancel" type="button" class="ghost">Hủy</button>
+    <button id="btnPingSave" type="button" class="primary">Lưu kết nối</button>
+  </div>
+</dialog>
 
-    let activeCircle = 'all';
+<!-- MODAL HỒ SƠ NGỮ CẢNH SÂU -->
+<dialog id="dlg">
+  <h3 id="dlgTitle">Hồ sơ liên hệ</h3>
+  <div class="photo-row">
+    <div class="av l" id="avPrev"></div>
+    <div style="display:flex;flex-direction:column;gap:6px">
+      <div style="display:flex;gap:6px">
+        <button id="btnPhoto" type="button" class="sm">Chọn ảnh đại diện</button>
+        <button id="btnPhotoDel" type="button" class="sm ghost">Bỏ ảnh</button>
+      </div>
+      <small id="bdayCountdown" style="color:var(--gold);font-weight:600"></small>
+    </div>
+  </div>
 
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      renderAll();
-    }
+  <div class="form-row">
+    <label>Họ tên *<input id="fName" placeholder="Nguyễn Văn A"></label>
+    <label>Quan hệ với tôi
+      <input id="fRel" list="relList" placeholder="Bố, Bạn thân, Cố vấn...">
+      <datalist id="relList"></datalist>
+    </label>
+  </div>
 
-    function showToast(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.classList.add('show');
-      setTimeout(() => el.classList.remove('show'), 2400);
-    }
+  <div class="form-row">
+    <label>Vòng tròn Dunbar
+      <select id="fCircle"></select>
+    </label>
+    <label>Chu kỳ liên lạc mục tiêu (ngày)
+      <input id="fCadence" type="number" min="1" max="365" placeholder="Mặc định theo vòng tròn">
+    </label>
+  </div>
 
-    function daysSince(dateStr) {
-      if (!dateStr) return 999;
-      const diff = new Date(todayStr()) - new Date(dateStr);
-      return Math.max(0, Math.floor(diff / 86400000));
-    }
+  <div class="form-row">
+    <label>Tình trạng quan hệ
+      <select id="fStatus"></select>
+    </label>
+    <label>Ngày sinh
+      <input id="fBirth" type="date">
+    </label>
+  </div>
 
-    function daysUntilBirthday(bday) {
-      if (!bday) return null;
-      const parts = bday.split('-');
-      if (parts.length < 3) return null;
-      const now = new Date(todayStr());
-      let next = new Date(now.getFullYear(), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
-      if (next < now) next.setFullYear(now.getFullYear() + 1);
-      return Math.round((next - now) / 86400000);
-    }
+  <div class="form-row">
+    <label>SĐT / Telegram / Liên hệ<input id="fPhone" placeholder="+7 / 09..."></label>
+    <label>Nơi ở / Thành phố<input id="fPlace" placeholder="Moscow, Hà Nội..."></label>
+  </div>
 
-    function getStatus(contact) {
-      const elapsed = daysSince(contact.lastContact);
-      const ratio = elapsed / (contact.cadence || 14);
-      if (ratio <= 0.75) return { color: 'var(--green)', label: 'Tốt', pct: Math.max(15, 100 - ratio * 60), state: 'healthy' };
-      if (ratio <= 1.05) return { color: 'var(--amber)', label: 'Sắp đến hạn', pct: 35, state: 'due' };
-      return { color: 'var(--red)', label: 'Quá hạn', pct: 12, state: 'overdue' };
-    }
+  <h4>Ngữ cảnh sâu (Rich Context)</h4>
+  <div class="form-row">
+    <label>Sở thích & Chủ đề yêu thích<input id="fHobbies" placeholder="Bóng đá, cà phê, sách..."></label>
+    <label>Ý tưởng quà tặng<input id="fGifts" placeholder="Sách, trà, đồ thể thao..."></label>
+  </div>
+  <label>Bối cảnh gia đình & Ghi chú quan trọng<textarea id="fNote" rows="2" placeholder="Những chi tiết đáng nhớ khi trò chuyện..."></textarea></label>
 
-    function renderContacts() {
-      const q = document.getElementById('searchInput').value.toLowerCase().trim();
-      const grid = document.getElementById('contactGrid');
-      const filtered = state.contacts.filter(c => {
-        const matchCircle = activeCircle === 'all' || c.circle === activeCircle;
-        const hay = `${c.name} ${c.role} ${c.interests} ${c.notes}`.toLowerCase();
-        return matchCircle && (!q || hay.includes(q));
-      }).sort((a, b) => (daysSince(b.lastContact) / b.cadence) - (daysSince(a.lastContact) / a.cadence));
+  <h4>Liên kết Sơ đồ Gia phả</h4>
+  <div class="form-row">
+    <label>Cha / Mẹ 1<select id="fP1"></select></label>
+    <label>Cha / Mẹ 2<select id="fP2"></select></label>
+  </div>
+  <div class="form-row">
+    <label>Vợ / Chồng / Người yêu<select id="fSpouse"></select></label>
+    <label>Giới tính
+      <select id="fGender">
+        <option value="">—</option>
+        <option value="m">Nam</option>
+        <option value="f">Nữ</option>
+      </select>
+    </label>
+  </div>
 
-      if (!filtered.length) {
-        grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:24px;color:var(--text-muted);font-size:13px">Chưa có kết nối nào phù hợp bộ lọc.</div>`;
-        return;
+  <h4>Lịch sử tương tác</h4>
+  <div class="log-grid">
+    <input id="lDate" type="date">
+    <select id="lType">
+      <option>Gọi điện</option>
+      <option>Gặp mặt</option>
+      <option>Nhắn tin</option>
+      <option>Quà tặng / Khác</option>
+    </select>
+    <input id="lText" class="full" type="text" placeholder="Nội dung cuộc trò chuyện...">
+    <button id="btnLog" class="full sm" type="button">+ Ghi nhận tương tác</button>
+  </div>
+  <div id="logList"></div>
+
+  <h4>Sự kiện quan trọng</h4>
+  <div class="log-grid">
+    <input id="eDate" type="date">
+    <label class="chk-row"><input id="eYear" type="checkbox"> Lặp hằng năm</label>
+    <input id="eText" class="full" type="text" placeholder="Kỷ niệm, ngày thi, lễ tốt nghiệp...">
+    <button id="btnEv" class="full sm" type="button">+ Thêm sự kiện</button>
+  </div>
+  <div id="evList"></div>
+
+  <div class="dlg-actions">
+    <button class="danger" id="btnDel" type="button">Xóa</button>
+    <button id="btnCancel" type="button" class="ghost">Hủy</button>
+    <button class="primary" id="btnSave" type="button">Lưu hồ sơ</button>
+  </div>
+</dialog>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ===== CẤU HÌNH HỆ THỐNG AETHER CRM ===== */
+const STORAGE_KEY = "aether_crm_v2";
+const LEGACY_KEY = "relmap_v1";
+const UI_KEY = "aether_crm_ui";
+const SYNC_KEY = "aether_crm_sync_cfg";
+const UNDO_PULL_KEY = "aether_crm_undo_pull";
+
+const CIRCLES = {
+  core:   { label: "Gia đình & Cốt lõi", short: "Cốt lõi",  days: 7,  color: "#10b981", weight: 32 },
+  close:  { label: "Bạn thân & Đồng môn", short: "Bạn thân", days: 21, color: "#6366f1", weight: 20 },
+  mentor: { label: "Đối tác & Cố vấn",   short: "Cố vấn",   days: 45, color: "#d4af37", weight: 12 },
+  social: { label: "Xã giao & Mở rộng",  short: "Xã giao",  days: 90, color: "#64748b", weight: 4 }
+};
+
+const STATUS = {
+  close:  { label: "Thân thiết",  color: "#10b981" },
+  good:   { label: "Tốt",         color: "#3b82f6" },
+  normal: { label: "Bình thường", color: "#64748b" },
+  far:    { label: "Xa cách",     color: "#f59e0b" },
+  tense:  { label: "Căng thẳng",  color: "#f43f5e" },
+  lost:   { label: "Mất liên lạc",color: "#475569" }
+};
+
+const RELS = [
+  "Bố","Mẹ","Anh","Chị","Em","Ông nội","Bà nội","Ông ngoại","Bà ngoại",
+  "Chú","Bác","Cô","Dì","Cậu","Vợ/chồng","Người yêu","Con",
+  "Bạn thân","Đồng môn","Cố vấn","Thầy/cô","Đối tác","Đồng nghiệp","Khác"
+];
+
+let state = loadState();
+let ui = loadUI();
+let syncCfg = loadSyncCfg();
+let activeCircle = "all";
+let activeTab = "crm";
+let editingId = null;
+let pingTargetId = null;
+let pingSelectedType = "Gọi điện";
+let draftLog = [];
+let draftEvents = [];
+let draftPhoto = "";
+let deferredInstallPrompt = null;
+
+const $ = (id) => document.getElementById(id);
+const byId = (id) => state.people.find((p) => p.id === id);
+const uid = () => "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+function esc(s) { const d = document.createElement("div"); d.textContent = s ?? ""; return d.innerHTML; }
+
+/* ===== LƯU TRỮ CỤC BỘ & TƯƠNG THÍCH BẢN CŨ ===== */
+function normalizePerson(p) {
+  let circle = p.circle;
+  if (!CIRCLES[circle]) {
+    const r = (p.rel || "").toLowerCase();
+    if (/(bố|mẹ|anh|chị|em|ông|bà|vợ|chồng|con|gia đình|bản thân)/.test(r)) circle = "core";
+    else if (/(bạn thân|người yêu|đồng môn)/.test(r)) circle = "close";
+    else if (/(thầy|cô|cố vấn|đối tác|sếp)/.test(r)) circle = "mentor";
+    else circle = "social";
+  }
+  return {
+    id: p.id || uid(),
+    name: p.name || "Chưa đặt tên",
+    gender: p.gender || "",
+    birth: p.birth || "",
+    phone: p.phone || "",
+    place: p.place || "",
+    rel: p.rel || "",
+    circle,
+    cadenceDays: p.cadenceDays ? Number(p.cadenceDays) : "",
+    status: STATUS[p.status] ? p.status : "good",
+    hobbies: p.hobbies || "",
+    gifts: p.gifts || "",
+    p1: p.p1 || "",
+    p2: p.p2 || "",
+    spouse: p.spouse || "",
+    note: p.note || "",
+    photo: p.photo || "",
+    log: Array.isArray(p.log) ? p.log : [],
+    events: Array.isArray(p.events) ? p.events : [],
+    isMe: Boolean(p.isMe)
+  };
+}
+
+function defaultState() {
+  const today = todayStr();
+  return {
+    updatedAt: new Date().toISOString(),
+    people: [
+      normalizePerson({ id: "me", name: "Tôi (Bản thân)", rel: "Bản thân", circle: "core", status: "close", isMe: true }),
+      normalizePerson({ id: "demo1", name: "Gia đình (Mẫu)", rel: "Bố / Mẹ", circle: "core", status: "close", hobbies: "Gọi điện cuối tuần", note: "Thường gọi về nhà mỗi cuối tuần.", log: [{ date: today, type: "Gọi điện", text: "Hỏi thăm sức khỏe cuối tuần" }] })
+    ],
+    journal: []
+  };
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && Array.isArray(parsed.people) && parsed.people.length) {
+        return {
+          updatedAt: parsed.updatedAt || new Date().toISOString(),
+          people: parsed.people.map(normalizePerson),
+          journal: Array.isArray(parsed.journal) ? parsed.journal : []
+        };
       }
-
-      grid.innerHTML = filtered.map(c => {
-        const st = getStatus(c);
-        const days = daysSince(c.lastContact);
-        const initials = c.name.split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase();
-        const circleMeta = CIRCLES[c.circle] || CIRCLES.social;
-        return `
-          <div class="contact-card">
-            <div class="contact-top" onclick="openContactModal('${c.id}')">
-              <div style="display:flex;gap:10px;align-items:center">
-                <div class="avatar" style="color:${circleMeta.color};background:${circleMeta.color}22">${initials}</div>
-                <div>
-                  <div class="c-name">${escapeHtml(c.name)}</div>
-                  <div class="c-role">${escapeHtml(c.role || circleMeta.label)}</div>
-                </div>
-              </div>
-              <span style="font-size:11px;font-weight:700;color:${st.color}">${days === 0 ? 'Hôm nay' : days + ' ngày'}</span>
-            </div>
-            <div>
-              <div class="c-meta">
-                <span>Chu kỳ: ${c.cadence}d</span>
-                <span style="color:${st.color}">${st.label}</span>
-              </div>
-              <div class="pulse-bar"><div class="pulse-fill" style="width:${st.pct}%;background:${st.color}"></div></div>
-            </div>
-            <div class="c-actions">
-              <button class="btn btn-sm" style="flex:1;justify-content:center" onclick="quickCheckIn('${c.id}')">⚡ Chạm kết nối</button>
-              <button class="btn btn-sm" onclick="openContactModal('${c.id}')">Chi tiết</button>
-            </div>
-          </div>
-        `;
-      }).join('');
     }
-
-    function quickCheckIn(id) {
-      const c = state.contacts.find(x => x.id === id);
-      if (!c) return;
-      c.lastContact = todayStr();
-      c.logs = c.logs || [];
-      c.logs.unshift({ date: todayStr(), note: 'Đã tương tác / hỏi thăm nhanh (1 chạm)' });
-      saveState();
-      showToast(`✨ Đã cập nhật kết nối với ${c.name}`);
-    }
-
-    function renderInsights() {
-      // KPIs
-      let healthy = 0, due = 0, upcomingBdays = [];
-      state.contacts.forEach(c => {
-        const st = getStatus(c);
-        if (st.state === 'healthy') healthy++;
-        else due++;
-        const dBday = daysUntilBirthday(c.birthday);
-        if (dBday !== null && dBday <= 30) upcomingBdays.push({ name: c.name, days: dBday, date: c.birthday });
-      });
-      document.getElementById('kpiTotal').textContent = state.contacts.length;
-      document.getElementById('kpiHealthy').textContent = healthy;
-      document.getElementById('kpiDue').textContent = due;
-      document.getElementById('kpiBirthdays').textContent = upcomingBdays.length;
-
-      // Upcoming birthdays
-      upcomingBdays.sort((a, b) => a.days - b.days);
-      const upEl = document.getElementById('upcomingList');
-      upEl.innerHTML = upcomingBdays.length
-        ? upcomingBdays.map(b => `
-            <div class="event-item">
-              <div><strong>${escapeHtml(b.name)}</strong><div style="font-size:11px;color:var(--text-muted)">Ngày ${b.date.slice(5)}</div></div>
-              <span class="kpi-pill" style="background:rgba(129,140,248,0.16);color:var(--indigo)">${b.days === 0 ? 'Hôm nay 🎉' : 'Còn ' + b.days + ' ngày'}</span>
-            </div>
-          `).join('')
-        : `<div style="font-size:12.5px;color:var(--text-muted)">Không có sinh nhật nào trong 30 ngày tới.</div>`;
-
-      // Circle Health Bars
-      const healthEl = document.getElementById('healthChart');
-      healthEl.innerHTML = Object.entries(CIRCLES).map(([key, meta]) => {
-        const list = state.contacts.filter(c => c.circle === key);
-        const ok = list.filter(c => getStatus(c).state === 'healthy').length;
-        const pct = list.length ? Math.round((ok / list.length) * 100) : 0;
-        return `
-          <div class="health-row">
-            <div class="health-label">
-              <span>${meta.label} (${list.length})</span>
-              <span style="color:${meta.color};font-weight:700">${pct}% tốt</span>
-            </div>
-            <div class="health-track"><div class="health-bar" style="width:${pct}%;background:${meta.color}"></div></div>
-          </div>
-        `;
-      }).join('');
-
-      // Gratitude
-      const gEl = document.getElementById('gratitudeList');
-      gEl.innerHTML = (state.gratitude || []).slice(0, 6).map(g => `
-        <div class="log-entry"><span style="color:var(--text-muted)">[${g.date}]</span> ${escapeHtml(g.text)}</div>
-      `).join('');
-    }
-
-    function addGratitude() {
-      const inp = document.getElementById('gratitudeInput');
-      const val = inp.value.trim();
-      if (!val) return;
-      state.gratitude.unshift({ date: todayStr(), text: val });
-      inp.value = '';
-      saveState();
-      showToast('💛 Đã lưu nhật ký biết ơn');
-    }
-
-    function openContactModal(id = null) {
-      const modal = document.getElementById('contactModal');
-      const delBtn = document.getElementById('deleteBtn');
-      const histSec = document.getElementById('historySection');
-      if (id) {
-        const c = state.contacts.find(x => x.id === id);
-        if (!c) return;
-        document.getElementById('modalTitle').textContent = 'Hồ sơ: ' + c.name;
-        document.getElementById('cId').value = c.id;
-        document.getElementById('cName').value = c.name;
-        document.getElementById('cCircle').value = c.circle;
-        document.getElementById('cRole').value = c.role || '';
-        document.getElementById('cCadence').value = c.cadence || 14;
-        document.getElementById('cBirthday').value = c.birthday || '';
-        document.getElementById('cLastContact').value = c.lastContact || todayStr();
-        document.getElementById('cInterests').value = c.interests || '';
-        document.getElementById('cNotes').value = c.notes || '';
-        delBtn.style.display = 'inline-flex';
-        histSec.style.display = 'block';
-        document.getElementById('cLogs').innerHTML = (c.logs || []).map(l =>
-          `<div class="log-entry"><strong>${l.date}:</strong> ${escapeHtml(l.note)}</div>`
-        ).join('') || '<div style="font-size:12px;color:var(--text-muted)">Chưa có lịch sử.</div>';
-      } else {
-        document.getElementById('modalTitle').textContent = 'Thêm kết nối mới';
-        document.getElementById('contactForm').reset();
-        document.getElementById('cId').value = '';
-        document.getElementById('cLastContact').value = todayStr();
-        delBtn.style.display = 'none';
-        histSec.style.display = 'none';
+    const legacyRaw = localStorage.getItem(LEGACY_KEY);
+    if (legacyRaw) {
+      const legacy = JSON.parse(legacyRaw);
+      if (legacy && Array.isArray(legacy.people) && legacy.people.length) {
+        return {
+          updatedAt: new Date().toISOString(),
+          people: legacy.people.map(normalizePerson),
+          journal: []
+        };
       }
-      modal.classList.add('open');
     }
+  } catch (e) {}
+  return defaultState();
+}
 
-    function closeContactModal() {
-      document.getElementById('contactModal').classList.remove('open');
-    }
+function saveState(preserveTimestamp = false) {
+  if (!preserveTimestamp) state.updatedAt = new Date().toISOString();
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (e) {
+    showToast("Không thể lưu (bộ nhớ đầy). Hãy xuất JSON sao lưu!");
+  }
+  updateSyncMetaDisplay();
+}
 
-    function saveContact(e) {
-      e.preventDefault();
-      const id = document.getElementById('cId').value;
-      const payload = {
-        name: document.getElementById('cName').value.trim(),
-        circle: document.getElementById('cCircle').value,
-        role: document.getElementById('cRole').value.trim(),
-        cadence: parseInt(document.getElementById('cCadence').value, 10) || 14,
-        birthday: document.getElementById('cBirthday').value,
-        lastContact: document.getElementById('cLastContact').value || todayStr(),
-        interests: document.getElementById('cInterests').value.trim(),
-        notes: document.getElementById('cNotes').value.trim()
+function loadUI() {
+  try {
+    const u = JSON.parse(localStorage.getItem(UI_KEY));
+    if (u && typeof u === "object") {
+      return {
+        theme: u.theme || "dark",
+        collapsed: u.collapsed || {},
+        weeklyLimit: Number(u.weeklyLimit) || 5,
+        weeklyScope: u.weeklyScope || "all"
       };
-      if (id) {
-        const idx = state.contacts.findIndex(x => x.id === id);
-        if (idx > -1) state.contacts[idx] = { ...state.contacts[idx], ...payload };
-        showToast('✅ Đã cập nhật hồ sơ');
-      } else {
-        state.contacts.unshift({
-          id: String(Date.now()),
-          ...payload,
-          logs: [{ date: payload.lastContact, note: 'Tạo hồ sơ kết nối mới' }]
-        });
-        showToast('🎉 Đã thêm kết nối mới');
-      }
-      closeContactModal();
-      saveState();
     }
+  } catch (e) {}
+  return { theme: "dark", collapsed: {}, weeklyLimit: 5, weeklyScope: "all" };
+}
 
-    function deleteContact() {
-      const id = document.getElementById('cId').value;
-      state.contacts = state.contacts.filter(x => x.id !== id);
-      closeContactModal();
-      saveState();
-      showToast('🗑 Đã xóa kết nối');
-    }
+function saveUI() {
+  try { localStorage.setItem(UI_KEY, JSON.stringify(ui)); } catch (e) {}
+}
 
-    function togglePanel(id) {
-      const el = document.getElementById(id);
-      el.classList.toggle('collapsed');
-      state.collapsed[id] = el.classList.contains('collapsed');
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    }
-
-    function switchMobileView(view, btn) {
-      document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      document.getElementById('sec-network').style.display = view === 'network' ? 'block' : 'none';
-      document.getElementById('sec-insights').style.display = view === 'insights' ? 'block' : 'none';
-    }
-
-    function exportData() {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `aether-crm-backup-${todayStr()}.json`;
-      a.click();
-      showToast('📦 Đã xuất tệp sao lưu JSON');
-    }
-
-    function importData(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        try {
-          const parsed = JSON.parse(ev.target.result);
-          if (Array.isArray(parsed.contacts)) {
-            state = parsed;
-            saveState();
-            showToast('✅ Khôi phục dữ liệu thành công');
-          }
-        } catch { showToast('❌ Tệp JSON không hợp lệ'); }
+function loadSyncCfg() {
+  try {
+    const c = JSON.parse(localStorage.getItem(SYNC_KEY));
+    if (c && typeof c === "object") {
+      return {
+        mode: c.mode === "repo" ? "repo" : "gist",
+        token: c.token || "",
+        gistId: c.gistId || "",
+        owner: c.owner || "",
+        repo: c.repo || "",
+        branch: c.branch || "main",
+        file: c.file || "aether-crm-data.json",
+        lastSync: c.lastSync || ""
       };
-      reader.readAsText(file);
+    }
+  } catch (e) {}
+  return { mode: "gist", token: "", gistId: "", owner: "", repo: "", branch: "main", file: "aether-crm-data.json", lastSync: "" };
+}
+
+function saveSyncCfg() {
+  try { localStorage.setItem(SYNC_KEY, JSON.stringify(syncCfg)); } catch (e) {}
+}
+
+/* ===== TIỆN ÍCH NGÀY THÁNG & NHỊP ĐẬP KẾT NỐI ===== */
+function todayStr() {
+  const d = new Date();
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+function parseD(s) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || "");
+  return m ? { y: +m[1], m: +m[2], d: +m[3] } : null;
+}
+function fmtD(s) {
+  const p = parseD(s);
+  return p ? `${String(p.d).padStart(2, "0")}/${String(p.m).padStart(2, "0")}/${p.y}` : "";
+}
+function fmtDateTime(iso) {
+  if (!iso) return "—";
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return "—";
+  return d.toLocaleString("vi-VN", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit", year: "numeric" });
+}
+function daysAgo(s) {
+  const p = parseD(s);
+  if (!p) return null;
+  const now = new Date();
+  const t0 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  return Math.round((t0 - new Date(p.y, p.m - 1, p.d)) / 86400000);
+}
+function daysUntilBirthday(s) {
+  const p = parseD(s);
+  if (!p) return null;
+  const now = new Date();
+  const t0 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  let next = new Date(t0.getFullYear(), p.m - 1, p.d);
+  if (next < t0) next = new Date(t0.getFullYear() + 1, p.m - 1, p.d);
+  return { days: Math.round((next - t0) / 86400000), age: next.getFullYear() - p.y };
+}
+function daysUntilEvent(ev) {
+  const p = parseD(ev.date);
+  if (!p) return null;
+  const now = new Date();
+  const t0 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  if (ev.yearly) {
+    let next = new Date(t0.getFullYear(), p.m - 1, p.d);
+    if (next < t0) next = new Date(t0.getFullYear() + 1, p.m - 1, p.d);
+    return { days: Math.round((next - t0) / 86400000), years: next.getFullYear() - p.y };
+  }
+  const diff = Math.round((new Date(p.y, p.m - 1, p.d) - t0) / 86400000);
+  return diff >= 0 ? { days: diff, years: 0 } : null;
+}
+function lastLogEntry(p) {
+  const logs = (p.log || []).filter((l) => l && l.date);
+  if (!logs.length) return null;
+  return logs.slice().sort((a, b) => (a.date || "").localeCompare(b.date || ""))[logs.length - 1];
+}
+function getPulse(p) {
+  const target = Number(p.cadenceDays) || (CIRCLES[p.circle] || CIRCLES.social).days;
+  const last = lastLogEntry(p);
+  if (!last) {
+    return { status: "overdue", days: null, target, ratio: 1.5, health: 15, color: "var(--rose)", text: "Chưa có tương tác", last: null };
+  }
+  const d = Math.max(0, daysAgo(last.date));
+  const ratio = d / target;
+  const health = Math.max(8, Math.min(100, Math.round((1 - Math.min(ratio, 1.3) / 1.35) * 100)));
+  let status = "healthy", color = "var(--emerald)";
+  if (ratio > 1) { status = "overdue"; color = "var(--rose)"; }
+  else if (ratio >= 0.72) { status = "warning"; color = "var(--amber)"; }
+  const text = d === 0 ? "Liên lạc hôm nay" : `${d} ngày trước (mục tiêu ${target}d)`;
+  return { status, days: d, target, ratio, health, color, text, last };
+}
+
+/* ===== BƯỚC 2: THUẬT TOÁN NHẮC LIÊN LẠC HẰNG TUẦN (3-5 NGƯỜI ƯU TIÊN) ===== */
+function getWeeklyPriorityList() {
+  const limit = Math.max(3, Math.min(5, Number(ui.weeklyLimit) || 5));
+  const scope = ui.weeklyScope || "all";
+
+  let candidates = state.people.filter((p) => !p.isMe && p.status !== "lost");
+  if (scope === "core") candidates = candidates.filter((p) => p.circle === "core");
+  else if (scope === "inner") candidates = candidates.filter((p) => p.circle === "core" || p.circle === "close");
+
+  const scored = candidates.map((p) => {
+    const pulse = getPulse(p);
+    const circle = CIRCLES[p.circle] || CIRCLES.social;
+    const bday = daysUntilBirthday(p.birth);
+
+    let score = Math.min(pulse.ratio, 2.5) * 60 + circle.weight;
+    if (pulse.days === null) score += 22;
+    // Giảm ưu tiên người vừa mới liên lạc trong 2 ngày gần đây
+    if (pulse.days !== null && pulse.days <= 2) score -= 90;
+
+    let reason = "";
+    if (bday && bday.days <= 14) {
+      score += 34;
+      reason = bday.days === 0 ? `🎂 Sinh nhật hôm nay!` : `🎂 Sinh nhật còn ${bday.days} ngày`;
+    } else if (pulse.days === null) {
+      reason = `Chưa ghi nhận liên lạc · ${circle.short}`;
+    } else if (pulse.days > pulse.target) {
+      reason = `Quá hạn ${pulse.days - pulse.target} ngày (${pulse.days}d chưa liên lạc)`;
+    } else if (pulse.status === "warning") {
+      reason = `Sắp đến hạn (${pulse.days}/${pulse.target} ngày)`;
+    } else {
+      reason = `${circle.short} · Liên lạc ${pulse.days === 0 ? "hôm nay" : pulse.days + " ngày trước"}`;
     }
 
-    function escapeHtml(str) {
-      return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
-    }
+    return { p, pulse, score, reason };
+  });
 
-    document.querySelectorAll('#circleTabs .tab-chip').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('#circleTabs .tab-chip').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        activeCircle = btn.dataset.circle;
-        renderContacts();
-      });
+  // Ưu tiên người chưa liên lạc trong 2 ngày qua; nếu ai cũng đã liên lạc thì vẫn hiện top cần giữ nhịp
+  const freshFiltered = scored.filter((x) => x.pulse.days === null || x.pulse.days > 2);
+  const pool = freshFiltered.length ? freshFiltered : scored;
+  pool.sort((a, b) => b.score - a.score || a.p.name.localeCompare(b.p.name, "vi"));
+  return pool.slice(0, limit);
+}
+
+/* ===== THÔNG BÁO TOAST & AVATAR ===== */
+let toastTimer = null;
+function showToast(msg) {
+  const el = $("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 3000);
+}
+
+function avatarHTML(p, size) {
+  const c = (CIRCLES[p.circle] || CIRCLES.social).color;
+  if (p.photo) return `<div class="av ${size}" style="background-image:url('${p.photo}')"></div>`;
+  const ch = (p.name || "?").trim().charAt(0).toUpperCase();
+  return `<div class="av ${size}" style="background:${c}">${esc(ch)}</div>`;
+}
+
+/* ===== RENDER GIAO DIỆN CHÍNH ===== */
+function applyTheme() {
+  document.documentElement.setAttribute("data-theme", ui.theme);
+  $("btnTheme").textContent = ui.theme === "dark" ? "☀️ Sáng" : "🌙 Tối";
+  $("metaThemeColor").setAttribute("content", ui.theme === "dark" ? "#090b10" : "#f4f3ee");
+}
+
+function applyPanels() {
+  document.querySelectorAll(".panel[data-panel]").forEach((el) => {
+    const key = el.dataset.panel;
+    el.classList.toggle("collapsed", Boolean(ui.collapsed[key]));
+  });
+}
+
+function getUpcomingItems() {
+  const items = [];
+  state.people.forEach((p) => {
+    const b = daysUntilBirthday(p.birth);
+    if (b && b.days <= 30) items.push({ p, days: b.days, label: `🎂 Sinh nhật ${b.age} tuổi` });
+    (p.events || []).forEach((ev) => {
+      const u = daysUntilEvent(ev);
+      if (u && u.days <= 30) {
+        const yr = ev.yearly && u.years > 0 ? ` (${u.years} năm)` : "";
+        items.push({ p, days: u.days, label: `📌 ${ev.text}${yr}` });
+      }
     });
+  });
+  return items.sort((a, b) => a.days - b.days);
+}
 
-    function renderAll() {
-      Object.entries(state.collapsed || {}).forEach(([id, isCol]) => {
-        const el = document.getElementById(id);
-        if (el && isCol) el.classList.add('collapsed');
-      });
-      renderContacts();
-      renderInsights();
-    }
+function renderKPIs() {
+  const contacts = state.people.filter((p) => !p.isMe);
+  const pulses = contacts.map((p) => getPulse(p));
+  const avgHealth = pulses.length ? Math.round(pulses.reduce((s, x) => s + x.health, 0) / pulses.length) : 100;
+  const dueCount = pulses.filter((x) => x.status === "overdue").length;
+  const soonCount = getUpcomingItems().length;
 
-    // ==========================================
-    // PWA SERVICE WORKER & INSTALL HANDLER
-    // ==========================================
-    let deferredPrompt = null;
-    window.addEventListener('beforeinstallprompt', (e) => {
-      e.preventDefault();
-      deferredPrompt = e;
-      const btn = document.getElementById('installBtn');
-      if (btn) btn.style.display = 'inline-flex';
+  $("valTotal").textContent = contacts.length;
+  $("valHealth").textContent = avgHealth + "%";
+  $("valHealth").style.color = avgHealth >= 70 ? "var(--emerald)" : avgHealth >= 45 ? "var(--amber)" : "var(--rose)";
+  $("valDue").textContent = dueCount;
+  $("valSoon").textContent = soonCount;
+}
+
+function renderCirclePills() {
+  const contacts = state.people.filter((p) => !p.isMe);
+  const counts = { all: contacts.length, core: 0, close: 0, mentor: 0, social: 0 };
+  contacts.forEach((p) => { counts[p.circle] = (counts[p.circle] || 0) + 1; });
+
+  let html = `<button class="circle-pill ${activeCircle === "all" ? "active" : ""}" data-circle="all">Tất cả (${counts.all})</button>`;
+  Object.entries(CIRCLES).forEach(([k, c]) => {
+    html += `<button class="circle-pill ${activeCircle === k ? "active" : ""}" data-circle="${k}">
+      <span class="circle-dot" style="background:${c.color}"></span>${c.label} (${counts[k] || 0})
+    </button>`;
+  });
+  $("circlePills").innerHTML = html;
+  $("circlePills").querySelectorAll(".circle-pill").forEach((btn) => {
+    btn.onclick = () => { activeCircle = btn.dataset.circle; renderCRM(); };
+  });
+}
+
+function renderWeeklyPanel() {
+  $("weeklyLimit").value = String(ui.weeklyLimit || 5);
+  $("weeklyScope").value = ui.weeklyScope || "all";
+  const items = getWeeklyPriorityList();
+  if (!items.length) {
+    $("weeklyList").innerHTML = `<div class="empty" style="padding:12px">Chưa có liên hệ nào để nhắc gọi tuần này.</div>`;
+    return;
+  }
+  $("weeklyList").innerHTML = items.map((item, idx) => {
+    const cleanPhone = (item.p.phone || "").replace(/[^\d+]/g, "");
+    const phoneBtn = cleanPhone ? `<a class="phone-chip" href="tel:${esc(cleanPhone)}" title="Gọi ngay ${esc(item.p.phone)}" onclick="event.stopPropagation()">📞</a>` : "";
+    return `
+      <div class="weekly-item">
+        <div class="weekly-left" data-open="${item.p.id}">
+          <span class="weekly-rank">${idx + 1}</span>
+          ${avatarHTML(item.p, "xs")}
+          <div class="weekly-info">
+            <div class="weekly-name">${esc(item.p.name)}</div>
+            <div class="weekly-reason" style="color:${item.pulse.status === "overdue" ? "var(--rose)" : "var(--muted)"}">${esc(item.reason)}</div>
+          </div>
+        </div>
+        <div class="weekly-actions">
+          ${phoneBtn}
+          <button type="button" class="btn-ping" data-ping="${item.p.id}">⚡ Kết nối</button>
+        </div>
+      </div>`;
+  }).join("");
+
+  $("weeklyList").querySelectorAll("[data-open]").forEach((el) => {
+    el.onclick = () => openDlg(el.dataset.open);
+  });
+  $("weeklyList").querySelectorAll("[data-ping]").forEach((btn) => {
+    btn.onclick = (e) => openPingModal(btn.dataset.ping, e);
+  });
+}
+
+function renderCRM() {
+  renderCirclePills();
+  const q = $("search").value.trim().toLowerCase();
+  const fp = $("filterPulse").value;
+  const sortBy = $("sortBy").value;
+
+  let arr = state.people.filter((p) => !p.isMe).map((p) => ({ p, pulse: getPulse(p) }));
+  if (activeCircle !== "all") arr = arr.filter((x) => x.p.circle === activeCircle);
+
+  if (fp === "weekly") {
+    const weeklyIds = new Set(getWeeklyPriorityList().map((x) => x.p.id));
+    arr = arr.filter((x) => weeklyIds.has(x.p.id));
+  } else if (fp) {
+    arr = arr.filter((x) => x.pulse.status === fp);
+  }
+
+  if (q) {
+    arr = arr.filter(({ p }) =>
+      [p.name, p.rel, p.place, p.phone, p.hobbies, p.gifts, p.note].join(" ").toLowerCase().includes(q)
+    );
+  }
+
+  if (sortBy === "priority") {
+    arr.sort((a, b) => a.pulse.health - b.pulse.health || a.p.name.localeCompare(b.p.name, "vi"));
+  } else if (sortBy === "name") {
+    arr.sort((a, b) => a.p.name.localeCompare(b.p.name, "vi"));
+  } else if (sortBy === "birthday") {
+    arr.sort((a, b) => {
+      const da = daysUntilBirthday(a.p.birth)?.days ?? 999;
+      const db = daysUntilBirthday(b.p.birth)?.days ?? 999;
+      return da - db;
     });
+  }
 
-    async function installPWA() {
-      if (!deferredPrompt) return;
-      deferredPrompt.prompt();
-      await deferredPrompt.userChoice;
-      deferredPrompt = null;
-      document.getElementById('installBtn').style.display = 'none';
+  if (!arr.length) {
+    $("cardsGrid").innerHTML = `<div class="empty" style="grid-column:1/-1">Không tìm thấy mối quan hệ phù hợp. Nhấn <b>+ Thêm người</b> để bắt đầu.</div>`;
+    return;
+  }
+
+  $("cardsGrid").innerHTML = arr.map(({ p, pulse }) => {
+    const c = CIRCLES[p.circle] || CIRCLES.social;
+    const st = STATUS[p.status] || STATUS.good;
+    const b = daysUntilBirthday(p.birth);
+    const bTag = b && b.days <= 14 ? `<span class="tag" style="color:var(--gold);border-color:var(--gold-soft)">🎂 ${b.days === 0 ? "Hôm nay!" : b.days + " ngày"}</span>` : "";
+    const lastLogLine = pulse.last
+      ? `<div class="last-log-preview">💬 <b>${esc(pulse.last.type)}:</b> ${esc(pulse.last.text || "Đã giữ liên lạc")}</div>`
+      : "";
+    return `
+      <article class="contact-card" data-id="${p.id}">
+        <div class="contact-top">
+          ${avatarHTML(p, "s")}
+          <div class="contact-meta">
+            <div class="contact-name">${esc(p.name)}</div>
+            <div class="contact-rel">${esc(p.rel || c.short)}${p.place ? " · " + esc(p.place) : ""}</div>
+          </div>
+        </div>
+        <div class="tag-row">
+          <span class="tag" style="color:${c.color}">${c.short}</span>
+          <span class="tag" style="color:${st.color}">${st.label}</span>
+          ${bTag}
+        </div>
+        <div class="pulse-box">
+          <div class="pulse-info">
+            <span>${esc(pulse.text)}</span>
+            <b style="color:${pulse.color}">${pulse.health}%</b>
+          </div>
+          <div class="pulse-track">
+            <div class="pulse-fill" style="width:${pulse.health}%;background:${pulse.color}"></div>
+          </div>
+        </div>
+        ${lastLogLine}
+        <div class="card-foot">
+          <span style="font-size:11.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">
+            ${p.hobbies ? "🎯 " + esc(p.hobbies) : (p.note ? esc(p.note) : "Nhấn để xem ngữ cảnh")}
+          </span>
+          <button type="button" class="btn-ping" data-ping="${p.id}">⚡ Chạm kết nối</button>
+        </div>
+      </article>`;
+  }).join("");
+
+  $("cardsGrid").querySelectorAll(".contact-card").forEach((el) => {
+    el.onclick = () => openDlg(el.dataset.id);
+  });
+  $("cardsGrid").querySelectorAll("[data-ping]").forEach((btn) => {
+    btn.onclick = (e) => openPingModal(btn.dataset.ping, e);
+  });
+}
+
+function renderRadar() {
+  const items = getUpcomingItems();
+  if (!items.length) {
+    $("radarList").innerHTML = `<div class="empty" style="padding:12px">Không có sinh nhật hoặc sự kiện trong 30 ngày tới.</div>`;
+    return;
+  }
+  $("radarList").innerHTML = items.map((o) => `
+    <div class="radar-item" data-id="${o.p.id}">
+      <div style="min-width:0">
+        <div style="font-weight:700;font-size:13px">${esc(o.p.name)}</div>
+        <div style="font-size:12px;color:var(--muted)">${esc(o.label)}</div>
+      </div>
+      <span class="radar-days">${o.days === 0 ? "Hôm nay" : o.days + " ngày"}</span>
+    </div>`).join("");
+  $("radarList").querySelectorAll(".radar-item").forEach((el) => {
+    el.onclick = () => openDlg(el.dataset.id);
+  });
+}
+
+function renderAnalytics() {
+  const contacts = state.people.filter((p) => !p.isMe);
+  const allPulses = contacts.map((p) => getPulse(p));
+  const avg = allPulses.length ? Math.round(allPulses.reduce((s, x) => s + x.health, 0) / allPulses.length) : 100;
+  const r = 34, circ = 2 * Math.PI * r;
+  const offset = circ * (1 - avg / 100);
+  const stroke = avg >= 70 ? "#10b981" : avg >= 45 ? "#f59e0b" : "#f43f5e";
+
+  const bars = Object.entries(CIRCLES).map(([k, c]) => {
+    const group = contacts.filter((p) => p.circle === k);
+    const pct = group.length ? Math.round(group.reduce((s, p) => s + getPulse(p).health, 0) / group.length) : 0;
+    return `
+      <div class="circle-bar-row">
+        <div class="circle-bar-head">
+          <span>${c.short} (${group.length})</span>
+          <b style="color:${c.color}">${group.length ? pct + "%" : "—"}</b>
+        </div>
+        <div class="circle-bar-track">
+          <div class="circle-bar-fill" style="width:${pct}%;background:${c.color}"></div>
+        </div>
+      </div>`;
+  }).join("");
+
+  $("analyticsBox").innerHTML = `
+    <div class="svg-chart-wrap">
+      <svg width="86" height="86" viewBox="0 0 86 86" aria-label="Biểu đồ sức khỏe mạng lưới">
+        <circle cx="43" cy="43" r="${r}" fill="none" stroke="var(--bg-soft)" stroke-width="8"/>
+        <circle cx="43" cy="43" r="${r}" fill="none" stroke="${stroke}" stroke-width="8"
+          stroke-linecap="round" stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${offset.toFixed(1)}"
+          transform="rotate(-90 43 43)"/>
+        <text x="43" y="47" text-anchor="middle" fill="var(--ink)" font-size="16" font-weight="800">${avg}%</text>
+      </svg>
+      <div style="font-size:12.5px;color:var(--muted)">
+        <b style="color:var(--ink);display:block;margin-bottom:3px">Chỉ số Duy trì Kết nối</b>
+        Đo lường tỷ lệ các mối quan hệ đang giữ đúng nhịp chu kỳ Dunbar.
+      </div>
+    </div>
+    ${bars}`;
+}
+
+function renderJournal() {
+  const list = state.journal || [];
+  if (!list.length) {
+    $("journalList").innerHTML = `<div class="empty" style="padding:10px">Chưa có dòng chiêm nghiệm nào.</div>`;
+    return;
+  }
+  $("journalList").innerHTML = list.slice(0, 6).map((j, idx) => `
+    <div class="journal-entry">
+      <div>
+        <small>${fmtD(j.date)}</small>
+        <div>${esc(j.text)}</div>
+      </div>
+      <button type="button" class="sm ghost" data-jdel="${idx}" title="Xóa">✕</button>
+    </div>`).join("");
+  $("journalList").querySelectorAll("[data-jdel]").forEach((btn) => {
+    btn.onclick = () => {
+      state.journal.splice(Number(btn.dataset.jdel), 1);
+      saveState();
+      renderJournal();
+    };
+  });
+}
+
+/* ===== MODAL CHẠM KẾT NỐI NHANH + NỘI DUNG ===== */
+function openPingModal(id, e) {
+  if (e) e.stopPropagation();
+  const p = byId(id);
+  if (!p) return;
+  pingTargetId = id;
+  pingSelectedType = "Gọi điện";
+  $("pingAvatarWrap").innerHTML = avatarHTML(p, "s");
+  $("pingName").textContent = p.name;
+  const pulse = getPulse(p);
+  $("pingSub").textContent = `${p.rel || (CIRCLES[p.circle] || CIRCLES.social).short} · ${pulse.text}`;
+  $("pDate").value = todayStr();
+  $("pText").value = "";
+  $("pingTypeChips").querySelectorAll(".type-chip").forEach((chip) => {
+    chip.classList.toggle("active", chip.dataset.type === pingSelectedType);
+  });
+  $("pingDlg").showModal();
+  setTimeout(() => $("pText").focus(), 40);
+}
+
+function savePingInteraction() {
+  const p = byId(pingTargetId);
+  if (!p) return;
+  const date = $("pDate").value || todayStr();
+  const text = $("pText").value.trim() || "Đã giữ liên lạc";
+  p.log = p.log || [];
+  p.log.push({ date, type: pingSelectedType, text });
+  saveState();
+  $("pingDlg").close();
+  renderAll();
+  showToast(`⚡ Đã lưu buổi ${pingSelectedType.toLowerCase()} với ${p.name}`);
+}
+
+/* ===== SƠ ĐỒ GIA PHẢ (INTERACTIVE TREE) ===== */
+const TW = 166, TH = 88, GX = 32, GY = 68;
+function renderTree() {
+  const ppl = state.people;
+  const gen = {};
+  ppl.forEach((p) => { gen[p.id] = 0; });
+  for (let i = 0; i < 60; i++) {
+    let changed = false;
+    ppl.forEach((p) => {
+      let g = gen[p.id];
+      [p.p1, p.p2].forEach((pid) => { if (pid && gen[pid] !== undefined && gen[pid] + 1 > g) g = gen[pid] + 1; });
+      if (p.spouse && gen[p.spouse] !== undefined && gen[p.spouse] > g) g = gen[p.spouse];
+      if (g !== gen[p.id]) { gen[p.id] = g; changed = true; }
+    });
+    if (!changed) break;
+  }
+  const maxG = Math.max(0, ...Object.values(gen));
+  const rows = [];
+  for (let g = 0; g <= maxG; g++) rows.push(ppl.filter((p) => gen[p.id] === g));
+  const maxCount = Math.max(...rows.map((r) => r.length), 1);
+  const totalW = maxCount * (TW + GX);
+  const pos = {};
+
+  rows.forEach((row, g) => {
+    const key = (p) => {
+      const xs = [p.p1, p.p2].filter((id) => id && pos[id]).map((id) => pos[id].x);
+      return xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 1e9;
+    };
+    const sorted = row.map((p, i) => ({ p, i, k: key(p) })).sort((a, b) => a.k - b.k || a.i - b.i).map((o) => o.p);
+    const ordered = [], used = new Set();
+    sorted.forEach((p) => {
+      if (used.has(p.id)) return;
+      ordered.push(p); used.add(p.id);
+      const sp = p.spouse && sorted.find((x) => x.id === p.spouse);
+      if (sp && !used.has(sp.id)) { ordered.push(sp); used.add(sp.id); }
+      sorted.forEach((x) => { if (x.spouse === p.id && !used.has(x.id)) { ordered.push(x); used.add(x.id); } });
+    });
+    const rowW = ordered.length * (TW + GX) - GX;
+    const off = Math.max(0, (totalW - GX - rowW) / 2);
+    ordered.forEach((p, i) => { pos[p.id] = { x: off + i * (TW + GX), y: g * (TH + GY) }; });
+  });
+
+  const tw = Math.max(totalW, 300), th = (maxG + 1) * (TH + GY) - GY + 20;
+  let svg = `<svg width="${tw}" height="${th}">`;
+  ppl.forEach((p) => {
+    [p.p1, p.p2].forEach((pid) => {
+      if (pid && pos[pid] && pos[p.id]) {
+        const a = pos[pid], b = pos[p.id];
+        const x1 = a.x + TW / 2, y1 = a.y + TH, x2 = b.x + TW / 2, y2 = b.y;
+        svg += `<path d="M${x1},${y1} C${x1},${y1 + GY / 2} ${x2},${y2 - GY / 2} ${x2},${y2}" fill="none" stroke="var(--border-strong)" stroke-width="2"/>`;
+      }
+    });
+    if (p.spouse && pos[p.spouse] && p.id < p.spouse) {
+      const a = pos[p.id], b = pos[p.spouse];
+      if (a.y === b.y) {
+        const l = a.x < b.x ? a : b, r = a.x < b.x ? b : a;
+        svg += `<line x1="${l.x + TW}" y1="${l.y + TH / 2}" x2="${r.x}" y2="${r.y + TH / 2}" stroke="var(--gold)" stroke-width="2" stroke-dasharray="5,4"/>`;
+      }
     }
+  });
+  svg += `</svg>`;
 
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js')
-          .then(() => {
-            document.getElementById('pwaStatus').textContent = 'OFFLINE OK';
+  const nodes = ppl.map((p) => {
+    const c = CIRCLES[p.circle] || CIRCLES.social;
+    const q = pos[p.id];
+    const yr = parseD(p.birth) ? " · " + parseD(p.birth).y : "";
+    return `<div class="tree-node ${p.isMe ? "me" : ""}" data-id="${p.id}" style="left:${q.x}px;top:${q.y}px;border-color:${c.color}">
+      ${avatarHTML(p, "s")}
+      <div class="txt">
+        <b>${esc(p.name)}</b>
+        <span>${esc(p.rel || c.short)}${yr}</span>
+        <span style="color:${c.color}">● ${c.short}</span>
+      </div>
+    </div>`;
+  }).join("");
+
+  const t = $("tree");
+  t.style.width = tw + "px";
+  t.style.height = th + "px";
+  t.innerHTML = svg + nodes;
+  t.querySelectorAll(".tree-node").forEach((el) => { el.onclick = () => openDlg(el.dataset.id); });
+}
+
+function renderAll() {
+  renderKPIs();
+  renderWeeklyPanel();
+  renderCRM();
+  renderRadar();
+  renderAnalytics();
+  renderJournal();
+  if (activeTab === "tree") renderTree();
+  updateSyncMetaDisplay();
+}
+
+/* ===== MODAL HỒ SƠ CHI TIẾT ===== */
+function fillPeopleSelect(sel, excludeId, value) {
+  sel.innerHTML = `<option value="">— Không chọn —</option>` +
+    state.people.filter((p) => p.id !== excludeId).map((p) => `<option value="${p.id}">${esc(p.name)}</option>`).join("");
+  sel.value = value || "";
+}
+
+function renderPhotoPrev() {
+  const name = $("fName").value || "?";
+  const c = (CIRCLES[$("fCircle").value] || CIRCLES.core).color;
+  $("avPrev").outerHTML = draftPhoto
+    ? `<div class="av l" id="avPrev" style="background-image:url('${draftPhoto}')"></div>`
+    : `<div class="av l" id="avPrev" style="background:${c}">${esc(name.trim().charAt(0).toUpperCase())}</div>`;
+}
+
+function updateBdayCountdown() {
+  const b = daysUntilBirthday($("fBirth").value);
+  $("bdayCountdown").textContent = b
+    ? (b.days === 0 ? `🎂 Sinh nhật hôm nay (${b.age} tuổi)!` : `🎂 Còn ${b.days} ngày tới sinh nhật ${b.age} tuổi`)
+    : "";
+}
+
+function renderDraftLog() {
+  const arr = draftLog.map((l, i) => ({ l, i })).sort((a, b) => (b.l.date || "").localeCompare(a.l.date || ""));
+  $("logList").innerHTML = arr.length ? arr.map((o) => `
+    <div class="log-item">
+      <span class="d">${fmtD(o.l.date)}</span>
+      <span class="t"><b>${esc(o.l.type)}</b>${o.l.text ? " — " + esc(o.l.text) : ""}</span>
+      <button type="button" class="sm ghost" data-i="${o.i}">✕</button>
+    </div>`).join("") : `<div class="empty" style="padding:8px">Chưa có lịch sử tương tác.</div>`;
+  $("logList").querySelectorAll("button").forEach((b) => {
+    b.onclick = () => { draftLog.splice(Number(b.dataset.i), 1); renderDraftLog(); };
+  });
+}
+
+function renderDraftEv() {
+  const arr = draftEvents.map((e, i) => ({ e, i })).sort((a, b) => (b.e.date || "").localeCompare(a.e.date || ""));
+  $("evList").innerHTML = arr.length ? arr.map((o) => `
+    <div class="log-item">
+      <span class="d">${fmtD(o.e.date)}</span>
+      <span class="t">${o.e.yearly ? "🔁 " : ""}${esc(o.e.text)}</span>
+      <button type="button" class="sm ghost" data-i="${o.i}">✕</button>
+    </div>`).join("") : `<div class="empty" style="padding:8px">Chưa có sự kiện nào.</div>`;
+  $("evList").querySelectorAll("button").forEach((b) => {
+    b.onclick = () => { draftEvents.splice(Number(b.dataset.i), 1); renderDraftEv(); };
+  });
+}
+
+function openDlg(id) {
+  editingId = id || null;
+  const p = id ? byId(id) : normalizePerson({ name: "", circle: activeCircle === "all" ? "close" : activeCircle, status: "good" });
+  $("dlgTitle").textContent = id ? `Hồ sơ: ${p.name}` : "Thêm mối quan hệ mới";
+  $("fName").value = p.name;
+  $("fRel").value = p.rel;
+  $("fCircle").value = p.circle;
+  $("fCadence").value = p.cadenceDays || "";
+  $("fStatus").value = p.status;
+  $("fBirth").value = parseD(p.birth) ? p.birth : "";
+  $("fPhone").value = p.phone;
+  $("fPlace").value = p.place;
+  $("fHobbies").value = p.hobbies;
+  $("fGifts").value = p.gifts;
+  $("fNote").value = p.note;
+  $("fGender").value = p.gender;
+  fillPeopleSelect($("fP1"), id, p.p1);
+  fillPeopleSelect($("fP2"), id, p.p2);
+  fillPeopleSelect($("fSpouse"), id, p.spouse);
+  draftPhoto = p.photo || "";
+  draftLog = (p.log || []).map((x) => ({ ...x }));
+  draftEvents = (p.events || []).map((x) => ({ ...x }));
+  $("lDate").value = todayStr(); $("lText").value = "";
+  $("eDate").value = todayStr(); $("eText").value = ""; $("eYear").checked = false;
+  $("btnDel").style.display = (id && !p.isMe) ? "" : "none";
+  renderPhotoPrev();
+  updateBdayCountdown();
+  renderDraftLog();
+  renderDraftEv();
+  $("dlg").showModal();
+}
+
+function savePerson() {
+  const name = $("fName").value.trim();
+  if (!name) { $("fName").focus(); showToast("Vui lòng nhập họ tên!"); return; }
+  const cadenceVal = parseInt($("fCadence").value, 10);
+  const data = {
+    name,
+    rel: $("fRel").value.trim(),
+    circle: $("fCircle").value,
+    cadenceDays: cadenceVal > 0 ? cadenceVal : "",
+    status: $("fStatus").value,
+    birth: $("fBirth").value,
+    phone: $("fPhone").value.trim(),
+    place: $("fPlace").value.trim(),
+    hobbies: $("fHobbies").value.trim(),
+    gifts: $("fGifts").value.trim(),
+    note: $("fNote").value.trim(),
+    gender: $("fGender").value,
+    p1: $("fP1").value,
+    p2: $("fP2").value,
+    spouse: $("fSpouse").value,
+    photo: draftPhoto,
+    log: draftLog,
+    events: draftEvents
+  };
+  let p;
+  if (editingId) {
+    p = byId(editingId);
+    const oldSpouse = p.spouse;
+    Object.assign(p, data);
+    if (oldSpouse && oldSpouse !== p.spouse) {
+      const o = byId(oldSpouse);
+      if (o && o.spouse === p.id) o.spouse = "";
+    }
+  } else {
+    p = normalizePerson({ id: uid(), ...data });
+    state.people.push(p);
+  }
+  if (p.spouse) {
+    const sp = byId(p.spouse);
+    if (sp) {
+      if (sp.spouse && sp.spouse !== p.id) {
+        const prev = byId(sp.spouse);
+        if (prev && prev.spouse === sp.id) prev.spouse = "";
+      }
+      sp.spouse = p.id;
+    }
+  }
+  saveState();
+  $("dlg").close();
+  renderAll();
+  showToast(`Đã lưu hồ sơ ${p.name}`);
+}
+
+function deletePerson() {
+  const p = byId(editingId);
+  if (!p || p.isMe) return;
+  if (!confirm(`Xóa hồ sơ "${p.name}"?`)) return;
+  state.people = state.people.filter((x) => x.id !== p.id);
+  state.people.forEach((x) => {
+    if (x.p1 === p.id) x.p1 = "";
+    if (x.p2 === p.id) x.p2 = "";
+    if (x.spouse === p.id) x.spouse = "";
+  });
+  saveState();
+  $("dlg").close();
+  renderAll();
+  showToast(`Đã xóa ${p.name}`);
+}
+
+function loadPhoto(file) {
+  const reader = new FileReader();
+  reader.onload = () => {
+    const img = new Image();
+    img.onload = () => {
+      const S = 180, c = document.createElement("canvas");
+      c.width = c.height = S;
+      const m = Math.min(img.width, img.height);
+      c.getContext("2d").drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, S, S);
+      draftPhoto = c.toDataURL("image/jpeg", 0.82);
+      renderPhotoPrev();
+    };
+    img.src = reader.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+/* ===== BƯỚC 1: ĐỒNG BỘ NHANH GITHUB GIST & REPO (UTF-8 AN TOÀN) ===== */
+function utf8ToBase64(str) {
+  const bytes = new TextEncoder().encode(str);
+  let bin = "";
+  bytes.forEach((b) => { bin += String.fromCharCode(b); });
+  return btoa(bin);
+}
+function base64ToUtf8(b64) {
+  const bin = atob((b64 || "").replace(/\s/g, ""));
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new TextDecoder().decode(bytes);
+}
+
+function readSyncForm() {
+  syncCfg.mode = $("ghMode").value === "repo" ? "repo" : "gist";
+  syncCfg.file = ($("ghFile").value || "aether-crm-data.json").trim();
+  syncCfg.token = $("ghToken").value.trim();
+  syncCfg.gistId = $("ghGistId").value.trim();
+  syncCfg.owner = $("ghOwner").value.trim();
+  syncCfg.repo = $("ghRepo").value.trim();
+  syncCfg.branch = ($("ghBranch").value || "main").trim();
+  saveSyncCfg();
+  updateSyncFormUI();
+}
+
+function populateSyncForm() {
+  $("ghMode").value = syncCfg.mode;
+  $("ghFile").value = syncCfg.file;
+  $("ghToken").value = syncCfg.token;
+  $("ghGistId").value = syncCfg.gistId;
+  $("ghOwner").value = syncCfg.owner;
+  $("ghRepo").value = syncCfg.repo;
+  $("ghBranch").value = syncCfg.branch;
+  updateSyncFormUI();
+  updateSyncMetaDisplay();
+}
+
+function updateSyncFormUI() {
+  const isRepo = $("ghMode").value === "repo";
+  $("ghGistFields").hidden = isRepo;
+  $("ghRepoFields").hidden = !isRepo;
+  $("syncModeTag").textContent = isRepo ? "GitHub Repo" : "Gist Bí Mật";
+  $("btnUndoPull").hidden = !localStorage.getItem(UNDO_PULL_KEY);
+}
+
+function updateSyncMetaDisplay() {
+  $("syncStatusText").textContent = syncCfg.lastSync
+    ? `Lần đồng bộ cuối: ${fmtDateTime(syncCfg.lastSync)}`
+    : "Chưa đồng bộ với GitHub.";
+  $("localUpdatedText").textContent = `Cập nhật máy này: ${fmtDateTime(state.updatedAt)}`;
+}
+
+function ghHeaders() {
+  return {
+    "Accept": "application/vnd.github+json",
+    "Authorization": `Bearer ${syncCfg.token}`,
+    "Content-Type": "application/json"
+  };
+}
+
+function setSyncBusy(busy, label) {
+  ["btnSyncPush", "btnSyncPull", "btnSyncSmart", "btnQuickSync"].forEach((id) => {
+    $(id).disabled = busy;
+  });
+  if (label) $("syncStatusText").textContent = label;
+}
+
+function validateSyncReady(needExistingId) {
+  readSyncForm();
+  if (!navigator.onLine) {
+    showToast("Đang ở chế độ Offline — cần mạng để đồng bộ GitHub.");
+    return false;
+  }
+  if (!syncCfg.token) {
+    switchTab("pwa");
+    $("ghToken").focus();
+    showToast("Vui lòng nhập GitHub Personal Access Token!");
+    return false;
+  }
+  if (syncCfg.mode === "gist" && needExistingId && !syncCfg.gistId) {
+    switchTab("pwa");
+    $("ghGistId").focus();
+    showToast("Vui lòng nhập Gist ID để kéo dữ liệu về!");
+    return false;
+  }
+  if (syncCfg.mode === "repo" && (!syncCfg.owner || !syncCfg.repo)) {
+    switchTab("pwa");
+    showToast("Vui lòng nhập Username và tên Repository!");
+    return false;
+  }
+  return true;
+}
+
+async function fetchRemoteData() {
+  const filename = syncCfg.file || "aether-crm-data.json";
+  if (syncCfg.mode === "gist") {
+    if (!syncCfg.gistId) return { exists: false };
+    const res = await fetch(`https://api.github.com/gists/${encodeURIComponent(syncCfg.gistId)}`, { headers: ghHeaders() });
+    if (res.status === 404) return { exists: false };
+    if (!res.ok) throw new Error(`GitHub lỗi ${res.status} (kiểm tra lại Token / Gist ID)`);
+    const gist = await res.json();
+    const fileObj = gist.files && (gist.files[filename] || Object.values(gist.files)[0]);
+    if (!fileObj) return { exists: false };
+    let content = fileObj.content;
+    if (fileObj.truncated && fileObj.raw_url) {
+      const rawRes = await fetch(fileObj.raw_url);
+      content = await rawRes.text();
+    }
+    return { exists: true, data: JSON.parse(content) };
+  } else {
+    const url = `https://api.github.com/repos/${encodeURIComponent(syncCfg.owner)}/${encodeURIComponent(syncCfg.repo)}/contents/${encodeURIComponent(filename)}?ref=${encodeURIComponent(syncCfg.branch)}`;
+    const res = await fetch(url, { headers: ghHeaders() });
+    if (res.status === 404) return { exists: false };
+    if (!res.ok) throw new Error(`GitHub lỗi ${res.status} (kiểm tra lại Token / Repo)`);
+    const obj = await res.json();
+    const text = base64ToUtf8(obj.content);
+    return { exists: true, sha: obj.sha, data: JSON.parse(text) };
+  }
+}
+
+async function pushToGitHub() {
+  if (!validateSyncReady(false)) return;
+  setSyncBusy(true, "⬆️ Đang đẩy dữ liệu lên GitHub...");
+  try {
+    const filename = syncCfg.file || "aether-crm-data.json";
+    const payloadStr = JSON.stringify(state, null, 2);
+
+    if (syncCfg.mode === "gist") {
+      if (!syncCfg.gistId) {
+        const res = await fetch("https://api.github.com/gists", {
+          method: "POST",
+          headers: ghHeaders(),
+          body: JSON.stringify({
+            description: "AETHER CRM Personal Backup (Private Sync)",
+            public: false,
+            files: { [filename]: { content: payloadStr } }
           })
-          .catch(() => {
-            document.getElementById('pwaStatus').textContent = 'WEB MODE';
-          });
-      });
+        });
+        if (!res.ok) throw new Error(`Không tạo được Gist (mã ${res.status})`);
+        const created = await res.json();
+        syncCfg.gistId = created.id;
+        $("ghGistId").value = created.id;
+      } else {
+        const res = await fetch(`https://api.github.com/gists/${encodeURIComponent(syncCfg.gistId)}`, {
+          method: "PATCH",
+          headers: ghHeaders(),
+          body: JSON.stringify({ files: { [filename]: { content: payloadStr } } })
+        });
+        if (!res.ok) throw new Error(`Không cập nhật được Gist (mã ${res.status})`);
+      }
+    } else {
+      const apiUrl = `https://api.github.com/repos/${encodeURIComponent(syncCfg.owner)}/${encodeURIComponent(syncCfg.repo)}/contents/${encodeURIComponent(filename)}`;
+      let sha = undefined;
+      const checkRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(syncCfg.branch)}`, { headers: ghHeaders() });
+      if (checkRes.ok) {
+        const existing = await checkRes.json();
+        sha = existing.sha;
+      }
+      const body = {
+        message: `AETHER CRM Sync (${todayStr()})`,
+        content: utf8ToBase64(payloadStr),
+        branch: syncCfg.branch
+      };
+      if (sha) body.sha = sha;
+      const putRes = await fetch(apiUrl, { method: "PUT", headers: ghHeaders(), body: JSON.stringify(body) });
+      if (!putRes.ok) throw new Error(`Không ghi được vào Repo (mã ${putRes.status})`);
     }
 
-    renderAll();
-  </script>
+    syncCfg.lastSync = new Date().toISOString();
+    saveSyncCfg();
+    updateSyncMetaDisplay();
+    showToast("☁️ Đã đẩy dữ liệu lên GitHub thành công!");
+  } catch (err) {
+    $("syncStatusText").textContent = "Lỗi đẩy dữ liệu: " + err.message;
+    showToast("❌ " + err.message);
+  } finally {
+    setSyncBusy(false);
+  }
+}
+
+function applyImportedState(parsed, backupForUndo = false) {
+  if (!parsed || !Array.isArray(parsed.people) || !parsed.people.length) {
+    throw new Error("Dữ liệu trên GitHub không đúng định dạng AETHER CRM");
+  }
+  if (backupForUndo) {
+    try { localStorage.setItem(UNDO_PULL_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+  state = {
+    updatedAt: parsed.updatedAt || new Date().toISOString(),
+    people: parsed.people.map(normalizePerson),
+    journal: Array.isArray(parsed.journal) ? parsed.journal : []
+  };
+  saveState(true);
+  updateSyncFormUI();
+  renderAll();
+}
+
+async function pullFromGitHub(skipConfirm = false) {
+  if (!validateSyncReady(true)) return;
+  setSyncBusy(true, "⬇️ Đang tải dữ liệu từ GitHub...");
+  try {
+    const remote = await fetchRemoteData();
+    if (!remote.exists) throw new Error("Không tìm thấy tệp dữ liệu trên GitHub.");
+    const count = (remote.data.people || []).length;
+    if (!skipConfirm && !confirm(`Kéo về ${count} hồ sơ từ GitHub (cập nhật lúc ${fmtDateTime(remote.data.updatedAt)}) và thay thế dữ liệu trên máy này?`)) {
+      updateSyncMetaDisplay();
+      return;
+    }
+    applyImportedState(remote.data, true);
+    syncCfg.lastSync = new Date().toISOString();
+    saveSyncCfg();
+    updateSyncMetaDisplay();
+    showToast(`⬇️ Đã kéo về ${count} hồ sơ từ GitHub!`);
+  } catch (err) {
+    $("syncStatusText").textContent = "Lỗi kéo dữ liệu: " + err.message;
+    showToast("❌ " + err.message);
+  } finally {
+    setSyncBusy(false);
+  }
+}
+
+async function smartSyncGitHub() {
+  if (!validateSyncReady(false)) return;
+  setSyncBusy(true, "🔄 Đang so sánh dữ liệu máy và GitHub...");
+  try {
+    const remote = await fetchRemoteData();
+    if (!remote.exists) {
+      setSyncBusy(false);
+      await pushToGitHub();
+      return;
+    }
+    const localTime = new Date(state.updatedAt || 0).getTime();
+    const remoteTime = new Date(remote.data.updatedAt || 0).getTime();
+
+    if (remoteTime > localTime + 2000) {
+      if (confirm(`Bản trên GitHub mới hơn (${fmtDateTime(remote.data.updatedAt)}). Kéo dữ liệu mới nhất về máy?`)) {
+        applyImportedState(remote.data, true);
+        syncCfg.lastSync = new Date().toISOString();
+        saveSyncCfg();
+        updateSyncMetaDisplay();
+        showToast("🔄 Đã đồng bộ bản mới hơn từ GitHub về máy!");
+      } else {
+        updateSyncMetaDisplay();
+      }
+    } else {
+      setSyncBusy(false);
+      await pushToGitHub();
+    }
+  } catch (err) {
+    $("syncStatusText").textContent = "Lỗi đồng bộ: " + err.message;
+    showToast("❌ " + err.message);
+  } finally {
+    setSyncBusy(false);
+  }
+}
+
+/* ===== XUẤT / NHẬP JSON ===== */
+function exportJSON() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `aether-crm-${todayStr()}.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+  showToast("Đã xuất tệp sao lưu JSON");
+}
+
+function importJSON(file) {
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(reader.result);
+      applyImportedState(parsed, true);
+      showToast(`Đã nhập thành công ${state.people.length} hồ sơ!`);
+    } catch (e) {
+      showToast("Tệp JSON không hợp lệ!");
+    }
+  };
+  reader.readAsText(file);
+}
+
+/* ===== CHUYỂN TAB & TÍCH HỢP PWA ===== */
+function switchTab(tab) {
+  activeTab = tab;
+  document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
+  $("view-crm").hidden = tab !== "crm";
+  $("view-tree").hidden = tab !== "tree";
+  $("view-pwa").hidden = tab !== "pwa";
+  if (tab === "tree") renderTree();
+}
+
+function initPWA() {
+  const isSecure = location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1";
+  const updateNetBadge = () => {
+    const online = navigator.onLine;
+    $("netBadge").classList.toggle("offline", !online);
+    $("netText").textContent = online ? "Online · PWA" : "Offline Mode";
+  };
+  window.addEventListener("online", updateNetBadge);
+  window.addEventListener("offline", updateNetBadge);
+  updateNetBadge();
+
+  if (isSecure) {
+    $("pwaOriginDesc").textContent = `Đang chạy trên ${location.origin} (đạt chuẩn HTTPS cho PWABuilder).`;
+    $("pwaOriginBadge").className = "badge-ok";
+    $("pwaOriginBadge").textContent = "Đạt chuẩn HTTPS";
+  } else {
+    $("pwaOriginDesc").textContent = "Đang mở file cục bộ (file://). Hãy đẩy lên GitHub Pages để kích hoạt Service Worker & xuất APK.";
+    $("pwaOriginBadge").className = "badge-warn";
+    $("pwaOriginBadge").textContent = "Chế độ cục bộ";
+  }
+
+  if ("serviceWorker" in navigator && isSecure) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js", { scope: "./" })
+        .then((reg) => {
+          $("pwaSwDesc").textContent = `Đã đăng ký thành công (${reg.scope}). Sẵn sàng chạy offline 100%.`;
+          $("pwaSwBadge").className = "badge-ok";
+          $("pwaSwBadge").textContent = "Đang hoạt động Offline";
+        })
+        .catch(() => {
+          $("pwaSwDesc").textContent = "Không tìm thấy tệp ./sw.js nằm cùng thư mục với index.html.";
+          $("pwaSwBadge").className = "badge-warn";
+          $("pwaSwBadge").textContent = "Chưa đăng ký được";
+        });
+    });
+  } else {
+    $("pwaSwBadge").textContent = "Chờ đưa lên GitHub Pages";
+  }
+
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    $("btnInstall").hidden = false;
+  });
+
+  $("btnInstall").onclick = async () => {
+    if (!deferredInstallPrompt) return;
+    deferredInstallPrompt.prompt();
+    const res = await deferredInstallPrompt.userChoice;
+    if (res.outcome === "accepted") showToast("Đang cài đặt AETHER CRM...");
+    deferredInstallPrompt = null;
+    $("btnInstall").hidden = true;
+  };
+
+  $("btnRefreshCache").onclick = async () => {
+    if ("caches" in window) {
+      const keys = await caches.keys();
+      await Promise.all(keys.map((k) => caches.delete(k)));
+      showToast("Đã xóa bộ nhớ đệm cũ. Đang tải lại...");
+      setTimeout(() => location.reload(), 600);
+    } else {
+      location.reload();
+    }
+  };
+}
+
+/* ===== KHỞI TẠO SỰ KIỆN ===== */
+function init() {
+  $("fCircle").innerHTML = Object.entries(CIRCLES)
+    .map(([k, c]) => `<option value="${k}">${c.label} (${c.days} ngày)</option>`).join("");
+  $("fStatus").innerHTML = Object.entries(STATUS)
+    .map(([k, s]) => `<option value="${k}">${s.label}</option>`).join("");
+  $("relList").innerHTML = RELS.map((r) => `<option value="${r}">`).join("");
+
+  applyTheme();
+  applyPanels();
+  populateSyncForm();
+
+  // Thu gọn / mở rộng thẻ Bento
+  document.querySelectorAll(".panel[data-panel] .panel-head").forEach((head) => {
+    head.onclick = () => {
+      const panel = head.closest(".panel");
+      const key = panel.dataset.panel;
+      ui.collapsed[key] = !panel.classList.contains("collapsed");
+      saveUI();
+      applyPanels();
+    };
+  });
+
+  $("btnToggleAllPanels").onclick = () => {
+    const keys = ["weekly", "radar", "analytics", "journal"];
+    const anyOpen = keys.some((k) => !ui.collapsed[k]);
+    keys.forEach((k) => { ui.collapsed[k] = anyOpen; });
+    saveUI();
+    applyPanels();
+  };
+
+  // Tabs
+  document.querySelectorAll(".tab-btn").forEach((btn) => {
+    btn.onclick = () => switchTab(btn.dataset.tab);
+  });
+
+  // Topbar quick sync button
+  $("btnQuickSync").onclick = () => {
+    if (syncCfg.token) smartSyncGitHub();
+    else { switchTab("pwa"); showToast("Nhập GitHub Token để bắt đầu đồng bộ."); }
+  };
+
+  // Weekly panel controls
+  $("weeklyLimit").onchange = () => { ui.weeklyLimit = Number($("weeklyLimit").value); saveUI(); renderWeeklyPanel(); if ($("filterPulse").value === "weekly") renderCRM(); };
+  $("weeklyScope").onchange = () => { ui.weeklyScope = $("weeklyScope").value; saveUI(); renderWeeklyPanel(); if ($("filterPulse").value === "weekly") renderCRM(); };
+  $("btnCopyWeekly").onclick = () => {
+    const items = getWeeklyPriorityList();
+    if (!items.length) { showToast("Danh sách trống!"); return; }
+    const txt = `📞 Danh sách ưu tiên liên lạc tuần này (${fmtD(todayStr())}):\n` +
+      items.map((x, i) => `${i + 1}. ${x.p.name}${x.p.phone ? " (" + x.p.phone + ")" : ""} — ${x.reason}`).join("\n");
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(() => showToast("📋 Đã sao chép danh sách cuối tuần!"));
+    } else {
+      prompt("Sao chép danh sách:", txt);
+    }
+  };
+
+  // KPI shortcuts
+  $("kpiAll").onclick = () => { switchTab("crm"); activeCircle = "all"; $("filterPulse").value = ""; renderCRM(); };
+  $("kpiDue").onclick = () => { switchTab("crm"); activeCircle = "all"; $("filterPulse").value = "overdue"; renderCRM(); showToast("Đang lọc các kết nối cần liên lạc ngay"); };
+  $("kpiSoon").onclick = () => { switchTab("crm"); ui.collapsed.radar = false; saveUI(); applyPanels(); $("radarList").scrollIntoView({ behavior: "smooth" }); };
+
+  // Theme & IO
+  $("btnTheme").onclick = () => { ui.theme = ui.theme === "dark" ? "light" : "dark"; saveUI(); applyTheme(); };
+  $("btnExport").onclick = exportJSON;
+  $("btnExport2").onclick = exportJSON;
+  $("btnImport").onclick = () => $("fileIn").click();
+  $("btnImport2").onclick = () => $("fileIn").click();
+  $("fileIn").onchange = (e) => { if (e.target.files[0]) importJSON(e.target.files[0]); e.target.value = ""; };
+
+  // Search & filter
+  $("search").oninput = renderCRM;
+  $("filterPulse").onchange = renderCRM;
+  $("sortBy").onchange = renderCRM;
+
+  // Journal
+  $("btnAddJournal").onclick = () => {
+    const text = $("journalInput").value.trim();
+    if (!text) return;
+    state.journal = state.journal || [];
+    state.journal.unshift({ date: todayStr(), text });
+    $("journalInput").value = "";
+    saveState();
+    renderJournal();
+    showToast("Đã lưu dòng chiêm nghiệm");
+  };
+
+  // Quick Ping Modal events
+  $("pingTypeChips").querySelectorAll(".type-chip").forEach((chip) => {
+    chip.onclick = () => {
+      pingSelectedType = chip.dataset.type;
+      $("pingTypeChips").querySelectorAll(".type-chip").forEach((c) => c.classList.toggle("active", c === chip));
+    };
+  });
+  $("btnPingSave").onclick = savePingInteraction;
+  $("btnPingCancel").onclick = () => $("pingDlg").close();
+  $("btnPingOpenFull").onclick = () => { $("pingDlg").close(); if (pingTargetId) openDlg(pingTargetId); };
+  $("pText").onkeydown = (e) => { if ((e.ctrlKey || e.metaKey) && e.key === "Enter") savePingInteraction(); };
+
+  // Full Profile Modal events
+  $("btnAdd").onclick = () => openDlg(null);
+  $("btnSave").onclick = savePerson;
+  $("btnCancel").onclick = () => $("dlg").close();
+  $("btnDel").onclick = deletePerson;
+  $("btnPhoto").onclick = () => $("photoIn").click();
+  $("btnPhotoDel").onclick = () => { draftPhoto = ""; renderPhotoPrev(); };
+  $("photoIn").onchange = (e) => { if (e.target.files[0]) loadPhoto(e.target.files[0]); e.target.value = ""; };
+  $("fName").oninput = () => { if (!draftPhoto) renderPhotoPrev(); };
+  $("fCircle").onchange = () => { if (!draftPhoto) renderPhotoPrev(); };
+  $("fBirth").onchange = updateBdayCountdown;
+
+  $("btnLog").onclick = () => {
+    draftLog.push({ date: $("lDate").value || todayStr(), type: $("lType").value, text: $("lText").value.trim() });
+    $("lText").value = "";
+    renderDraftLog();
+  };
+  $("btnEv").onclick = () => {
+    const text = $("eText").value.trim();
+    if (!text) { $("eText").focus(); return; }
+    draftEvents.push({ date: $("eDate").value || todayStr(), text, yearly: $("eYear").checked });
+    $("eText").value = ""; $("eYear").checked = false;
+    renderDraftEv();
+  };
+
+  // GitHub Sync UI events
+  $("ghMode").onchange = updateSyncFormUI;
+  $("btnToggleToken").onclick = () => {
+    const isPwd = $("ghToken").type === "password";
+    $("ghToken").type = isPwd ? "text" : "password";
+    $("btnToggleToken").textContent = isPwd ? "🙈 Ẩn" : "👁️ Hiện";
+  };
+  $("btnSaveSyncCfg").onclick = () => { readSyncForm(); showToast("💾 Đã lưu cấu hình đồng bộ GitHub!"); };
+  $("btnSyncPush").onclick = pushToGitHub;
+  $("btnSyncPull").onclick = () => pullFromGitHub(false);
+  $("btnSyncSmart").onclick = smartSyncGitHub;
+  $("btnUndoPull").onclick = () => {
+    const raw = localStorage.getItem(UNDO_PULL_KEY);
+    if (!raw) return;
+    try {
+      const prev = JSON.parse(raw);
+      localStorage.removeItem(UNDO_PULL_KEY);
+      applyImportedState(prev, false);
+      showToast("↩️ Đã khôi phục dữ liệu trước lần kéo gần nhất!");
+    } catch (e) {}
+  };
+
+  renderAll();
+  initPWA();
+}
+
+init();
+</script>
 </body>
 </html>

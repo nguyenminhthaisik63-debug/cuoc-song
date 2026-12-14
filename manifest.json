@@ -1,24 +1,43 @@
 {
+  "id": "./",
   "name": "AETHER CRM — Relationship OS",
   "short_name": "AETHER CRM",
-  "description": "Executive Personal CRM & Dunbar's Circles Relationship Operating System",
+  "description": "Hệ điều hành quản lý mối quan hệ cá nhân, vòng tròn Dunbar và sơ đồ gia phả hoạt động hoàn toàn offline.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
   "orientation": "any",
   "background_color": "#090b10",
   "theme_color": "#090b10",
+  "lang": "vi",
+  "dir": "ltr",
   "categories": [
     "productivity",
     "lifestyle",
-    "social"
+    "utilities"
   ],
   "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
     {
       "src": "./icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }
