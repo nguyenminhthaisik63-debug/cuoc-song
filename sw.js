@@ -1,5 +1,5 @@
-// AETHER CRM — Service Worker (Offline-First PWA v2)
-const CACHE_NAME = "aether-crm-cache-v2";
+// AETHER CRM — Service Worker (Offline-First PWA v3)
+const CACHE_NAME = "aether-crm-cache-v3";
 const PRECACHE_ASSETS = [
   "./",
   "./index.html",
@@ -9,7 +9,6 @@ const PRECACHE_ASSETS = [
   "./icon-maskable-512.png"
 ];
 
-// Cài đặt: lưu toàn bộ tài nguyên cốt lõi vào bộ nhớ đệm
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
@@ -18,7 +17,6 @@ self.addEventListener("install", (event) => {
   );
 });
 
-// Kích hoạt: dọn dẹp phiên bản cache cũ
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys()
@@ -29,7 +27,6 @@ self.addEventListener("activate", (event) => {
   );
 });
 
-// Điều phối mạng: bỏ qua API ngoài (như api.github.com), ưu tiên cập nhật mới và fallback cache khi offline
 self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET") return;

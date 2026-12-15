@@ -399,6 +399,20 @@
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
     }
     .sync-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .sync-log {
+      margin-top: 10px; padding: 10px 12px; border-radius: 10px;
+      background: var(--bg-card); border: 1px solid var(--border);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.5px; line-height: 1.5; color: var(--muted);
+      max-height: 180px; overflow: auto; white-space: pre-wrap; word-break: break-word;
+    }
+    .sync-log .ok { color: var(--emerald); }
+    .sync-log .err { color: var(--rose); }
+    .sync-log .warn { color: var(--amber); }
+    .sync-hint {
+      margin-top: 8px; padding: 9px 11px; border-radius: 10px; font-size: 12px;
+      background: var(--amber-soft); color: var(--amber); border: 1px solid rgba(245,158,11,0.3);
+    }
 
     /* ===== Modal chi tiết hồ sơ & Modal Chạm Kết Nối nhanh ===== */
     dialog {
@@ -669,17 +683,19 @@
 
           <label>GitHub Personal Access Token (PAT — chỉ lưu cục bộ trên máy này)</label>
           <div class="input-with-btn">
-            <input id="ghToken" type="password" placeholder="ghp_... hoặc github_pat_..." autocomplete="off">
+            <input id="ghToken" type="password" placeholder="ghp_... (Classic) hoặc github_pat_... (Fine-grained cho Repo)" autocomplete="off" spellcheck="false">
             <button id="btnToggleToken" type="button" class="sm ghost">👁️ Hiện</button>
           </div>
           <small style="color:var(--muted);display:block;margin-top:4px">
-            Tạo tại GitHub → Settings → Developer settings → Personal access tokens (chọn quyền <b>gist</b> cho chế độ Gist, hoặc quyền <b>repo</b> cho chế độ Repository).
+            • <b>Chế độ Secret Gist:</b> Bắt buộc dùng <b>Tokens (classic)</b> (bắt đầu bằng <code>ghp_</code>) và tích quyền <b>gist</b>.<br>
+            • <b>Chế độ Repository:</b> Dùng được cả <code>ghp_</code> (quyền <b>repo</b>) lẫn <b>Fine-grained token</b> (<code>github_pat_</code>, cấp quyền <b>Contents: Read and write</b> cho repo).
           </small>
+          <div id="tokenModeWarn" class="sync-hint" hidden></div>
 
           <!-- Cấu hình riêng cho Gist -->
           <div id="ghGistFields">
-            <label>Gist ID (Để trống lần đầu — app tự tạo Secret Gist và điền ID cho bạn)
-              <input id="ghGistId" placeholder="Tự động tạo khi bấm Đẩy lên lần đầu...">
+            <label>Gist ID hoặc đường link Gist (Để trống lần đầu — app tự tạo Secret Gist mới)
+              <input id="ghGistId" placeholder="Tự động tạo khi bấm Đẩy lên, hoặc dán Gist ID / URL...">
             </label>
           </div>
 
@@ -689,17 +705,18 @@
               <label>GitHub Username / Owner
                 <input id="ghOwner" placeholder="vd: nguyenminhthaisik63-debug">
               </label>
-              <label>Tên Repository
+              <label>Tên Repository (hoặc dán link repo)
                 <input id="ghRepo" placeholder="vd: crm-backup">
               </label>
             </div>
-            <label>Nhánh (Branch)
+            <label>Nhánh (Branch — để trống sẽ tự nhận nhánh mặc định của repo)
               <input id="ghBranch" placeholder="main" value="main">
             </label>
           </div>
 
           <div class="sync-actions">
             <button id="btnSaveSyncCfg" type="button" class="sm">💾 Lưu cấu hình</button>
+            <button id="btnTestSync" type="button" class="sm">🧪 Kiểm tra kết nối</button>
             <button id="btnSyncSmart" type="button" class="primary sm">🔄 Đồng bộ thông minh</button>
             <button id="btnSyncPush" type="button" class="emerald-btn sm">⬆️ Đẩy lên GitHub</button>
             <button id="btnSyncPull" type="button" class="indigo-btn sm">⬇️ Kéo từ GitHub về</button>
@@ -710,6 +727,7 @@
             <span id="syncStatusText">Chưa đồng bộ lần nào.</span>
             <span id="localUpdatedText" style="font-size:11.5px"></span>
           </div>
+          <div id="syncDiagLog" class="sync-log" hidden></div>
         </div>
       </div>
     </div>
@@ -966,7 +984,8 @@ function normalizePerson(p) {
 function defaultState() {
   const today = todayStr();
   return {
-    updatedAt: new Date().toISOString(),
+    updatedAt: "1970-01-01T00:00:00.000Z",
+    isDefault: true,
     people: [
       normalizePerson({ id: "me", name: "Tôi (Bản thân)", rel: "Bản thân", circle: "core", status: "close", isMe: true }),
       normalizePerson({ id: "demo1", name: "Gia đình (Mẫu)", rel: "Bố / Mẹ", circle: "core", status: "close", hobbies: "Gọi điện cuối tuần", note: "Thường gọi về nhà mỗi cuối tuần.", log: [{ date: today, type: "Gọi điện", text: "Hỏi thăm sức khỏe cuối tuần" }] })
@@ -982,7 +1001,8 @@ function loadState() {
       const parsed = JSON.parse(raw);
       if (parsed && Array.isArray(parsed.people) && parsed.people.length) {
         return {
-          updatedAt: parsed.updatedAt || new Date().toISOString(),
+          updatedAt: parsed.updatedAt || "1970-01-01T00:00:00.000Z",
+          isDefault: Boolean(parsed.isDefault),
           people: parsed.people.map(normalizePerson),
           journal: Array.isArray(parsed.journal) ? parsed.journal : []
         };
@@ -1004,7 +1024,10 @@ function loadState() {
 }
 
 function saveState(preserveTimestamp = false) {
-  if (!preserveTimestamp) state.updatedAt = new Date().toISOString();
+  if (!preserveTimestamp) {
+    state.updatedAt = new Date().toISOString();
+    state.isDefault = false;
+  }
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   } catch (e) {
@@ -1744,11 +1767,14 @@ function loadPhoto(file) {
   reader.readAsDataURL(file);
 }
 
-/* ===== BƯỚC 1: ĐỒNG BỘ NHANH GITHUB GIST & REPO (UTF-8 AN TOÀN) ===== */
+/* ===== BƯỚC 1: ĐỒNG BỘ NHANH GITHUB GIST & REPO (ĐÃ SỬA LỖI TOÀN DIỆN) ===== */
 function utf8ToBase64(str) {
   const bytes = new TextEncoder().encode(str);
+  const chunk = 0x8000;
   let bin = "";
-  bytes.forEach((b) => { bin += String.fromCharCode(b); });
+  for (let i = 0; i < bytes.length; i += chunk) {
+    bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+  }
   return btoa(bin);
 }
 function base64ToUtf8(b64) {
@@ -1758,14 +1784,91 @@ function base64ToUtf8(b64) {
   return new TextDecoder().decode(bytes);
 }
 
+/* Làm sạch Token (loại bỏ ký tự ẩn/xuống dòng tránh lỗi TypeError trong Headers) */
+function cleanToken(raw) {
+  return String(raw || "").replace(/[^\x21-\x7E]/g, "");
+}
+
+/* Tự động trích xuất Gist ID nếu người dùng dán nguyên link gist.github.com */
+function cleanGistId(raw) {
+  const s = String(raw || "").trim();
+  if (!s) return "";
+  const m = s.match(/gist\.github\.com\/(?:[^/\s]+\/)?([a-fA-F0-9]{10,})/);
+  if (m) return m[1];
+  return s.replace(/^\/+|\/+$/g, "").split("/").pop().split(/[?#]/)[0].trim();
+}
+
+/* Tự động tách owner/repo nếu người dùng dán nguyên link github.com/owner/repo */
+function parseRepoInputs(rawOwner, rawRepo) {
+  let owner = String(rawOwner || "").trim().replace(/^@/, "");
+  let repo = String(rawRepo || "").trim();
+  const urlMatch = (repo + " " + owner).match(/github\.com\/([^/\s]+)\/([^/\s?#]+)/i);
+  if (urlMatch) {
+    owner = urlMatch[1];
+    repo = urlMatch[2].replace(/\.git$/i, "");
+  } else if (repo.includes("/")) {
+    const parts = repo.split("/").filter(Boolean);
+    if (parts.length >= 2) {
+      if (!owner) owner = parts[0];
+      repo = parts[1].replace(/\.git$/i, "");
+    }
+  }
+  return { owner, repo };
+}
+
+/* Mã hóa đường dẫn tệp trong repo mà vẫn giữ nguyên dấu "/" cho thư mục con */
+function encodeRepoPath(pathStr) {
+  return String(pathStr || "aether-crm-data.json")
+    .trim()
+    .replace(/^\/+|\/+$/g, "")
+    .split("/")
+    .filter(Boolean)
+    .map(encodeURIComponent)
+    .join("/");
+}
+
+function logSync(msg, level = "") {
+  const box = $("syncDiagLog");
+  if (!box) return;
+  box.hidden = false;
+  const t = new Date().toLocaleTimeString("vi-VN", { hour12: false });
+  const cls = level ? ` class="${level}"` : "";
+  box.innerHTML += `<div${cls}>[${t}] ${esc(msg)}</div>`;
+  box.scrollTop = box.scrollHeight;
+}
+function clearSyncLog() {
+  const box = $("syncDiagLog");
+  if (box) { box.innerHTML = ""; box.hidden = true; }
+}
+
+function checkTokenModeCompatibility() {
+  const warn = $("tokenModeWarn");
+  if (!warn) return;
+  const tok = cleanToken($("ghToken").value);
+  const mode = $("ghMode").value;
+  if (mode === "gist" && tok.startsWith("github_pat_")) {
+    warn.hidden = false;
+    warn.innerHTML = "⚠️ <b>Phát hiện Fine-grained Token (<code>github_pat_</code>):</b> GitHub <b>không hỗ trợ</b> loại token này cho Secret Gist (sẽ báo lỗi 403). Hãy chuyển mục phía trên sang <b>GitHub Repository</b> (cấp quyền <i>Contents: Read and write</i>), hoặc tạo <b>Classic Token (<code>ghp_</code>)</b> tích quyền <i>gist</i>.";
+  } else {
+    warn.hidden = true;
+    warn.innerHTML = "";
+  }
+}
+
 function readSyncForm() {
   syncCfg.mode = $("ghMode").value === "repo" ? "repo" : "gist";
-  syncCfg.file = ($("ghFile").value || "aether-crm-data.json").trim();
-  syncCfg.token = $("ghToken").value.trim();
-  syncCfg.gistId = $("ghGistId").value.trim();
-  syncCfg.owner = $("ghOwner").value.trim();
-  syncCfg.repo = $("ghRepo").value.trim();
-  syncCfg.branch = ($("ghBranch").value || "main").trim();
+  syncCfg.file = ($("ghFile").value || "aether-crm-data.json").trim().replace(/^\/+/, "") || "aether-crm-data.json";
+  syncCfg.token = cleanToken($("ghToken").value);
+  syncCfg.gistId = cleanGistId($("ghGistId").value);
+  const parsedRepo = parseRepoInputs($("ghOwner").value, $("ghRepo").value);
+  syncCfg.owner = parsedRepo.owner;
+  syncCfg.repo = parsedRepo.repo;
+  syncCfg.branch = ($("ghBranch").value || "").trim();
+  // Cập nhật lại input đã được làm sạch để người dùng thấy rõ
+  $("ghToken").value = syncCfg.token;
+  $("ghGistId").value = syncCfg.gistId;
+  $("ghOwner").value = syncCfg.owner;
+  $("ghRepo").value = syncCfg.repo;
   saveSyncCfg();
   updateSyncFormUI();
 }
@@ -1788,46 +1891,94 @@ function updateSyncFormUI() {
   $("ghRepoFields").hidden = !isRepo;
   $("syncModeTag").textContent = isRepo ? "GitHub Repo" : "Gist Bí Mật";
   $("btnUndoPull").hidden = !localStorage.getItem(UNDO_PULL_KEY);
+  checkTokenModeCompatibility();
 }
 
 function updateSyncMetaDisplay() {
   $("syncStatusText").textContent = syncCfg.lastSync
     ? `Lần đồng bộ cuối: ${fmtDateTime(syncCfg.lastSync)}`
     : "Chưa đồng bộ với GitHub.";
-  $("localUpdatedText").textContent = `Cập nhật máy này: ${fmtDateTime(state.updatedAt)}`;
+  const isDef = state.isDefault || state.updatedAt === "1970-01-01T00:00:00.000Z";
+  $("localUpdatedText").textContent = isDef
+    ? "Máy này: Dữ liệu mặc định (chưa chỉnh sửa)"
+    : `Cập nhật máy này: ${fmtDateTime(state.updatedAt)}`;
 }
 
-function ghHeaders() {
-  return {
+/* Chỉ gắn Content-Type khi gửi body (POST/PUT/PATCH) để tránh lỗi CORS preflight trên GET */
+function ghHeaders(withBody = false) {
+  const h = {
     "Accept": "application/vnd.github+json",
     "Authorization": `Bearer ${syncCfg.token}`,
-    "Content-Type": "application/json"
+    "X-GitHub-Api-Version": "2022-11-28"
   };
+  if (withBody) h["Content-Type"] = "application/json";
+  return h;
+}
+
+/* Đọc chi tiết thông báo lỗi thực từ GitHub API và dịch rõ nguyên nhân */
+async function readGitHubError(res, fallback) {
+  let apiMsg = "";
+  try {
+    const j = await res.json();
+    apiMsg = j && j.message ? j.message : "";
+  } catch (e) {}
+  if (res.status === 401) {
+    return `Lỗi 401 (Token không hợp lệ hoặc đã hết hạn): ${apiMsg || "Bad credentials"}`;
+  }
+  if (res.status === 403) {
+    if (syncCfg.mode === "gist" && syncCfg.token.startsWith("github_pat_")) {
+      return `Lỗi 403: Fine-grained token (github_pat_) KHÔNG dùng được cho Gist. Hãy đổi sang chế độ GitHub Repository hoặc tạo Classic token (ghp_) có quyền gist.`;
+    }
+    return `Lỗi 403 (Thiếu quyền hoặc vượt giới hạn API): ${apiMsg || "Kiểm tra quyền gist/repo của Token"}`;
+  }
+  if (res.status === 404) {
+    if (syncCfg.mode === "gist") {
+      return `Lỗi 404: Không tìm thấy Gist ID "${syncCfg.gistId}" hoặc Token thiếu quyền gist.`;
+    }
+    return `Lỗi 404: Không tìm thấy repo "${syncCfg.owner}/${syncCfg.repo}" hoặc Token chưa được cấp quyền cho repo này.`;
+  }
+  if (res.status === 409) {
+    return `Lỗi 409 (Xung đột phiên bản / Repo trống): ${apiMsg}`;
+  }
+  if (res.status === 422) {
+    return `Lỗi 422 (Sai tham số nhánh/SHA): ${apiMsg}`;
+  }
+  return `${fallback} (mã ${res.status}${apiMsg ? ": " + apiMsg : ""})`;
+}
+
+async function safeFetchGitHub(url, options = {}) {
+  try {
+    return await fetch(url, { cache: "no-store", ...options });
+  } catch (err) {
+    throw new Error("Không kết nối được tới api.github.com (kiểm tra kết nối mạng, DNS hoặc tường lửa/VPN).");
+  }
 }
 
 function setSyncBusy(busy, label) {
-  ["btnSyncPush", "btnSyncPull", "btnSyncSmart", "btnQuickSync"].forEach((id) => {
-    $(id).disabled = busy;
+  ["btnSyncPush", "btnSyncPull", "btnSyncSmart", "btnQuickSync", "btnTestSync"].forEach((id) => {
+    if ($(id)) $(id).disabled = busy;
   });
   if (label) $("syncStatusText").textContent = label;
 }
 
 function validateSyncReady(needExistingId) {
   readSyncForm();
-  if (!navigator.onLine) {
-    showToast("Đang ở chế độ Offline — cần mạng để đồng bộ GitHub.");
-    return false;
-  }
   if (!syncCfg.token) {
     switchTab("pwa");
     $("ghToken").focus();
     showToast("Vui lòng nhập GitHub Personal Access Token!");
     return false;
   }
+  if (syncCfg.mode === "gist" && syncCfg.token.startsWith("github_pat_")) {
+    switchTab("pwa");
+    showToast("Token github_pat_ không hỗ trợ Gist! Hãy đổi sang chế độ Repository hoặc dùng Classic token (ghp_).");
+    logSync("Từ chối gọi Gist API: Fine-grained token (github_pat_) không có quyền Gist trên GitHub.", "err");
+    return false;
+  }
   if (syncCfg.mode === "gist" && needExistingId && !syncCfg.gistId) {
     switchTab("pwa");
     $("ghGistId").focus();
-    showToast("Vui lòng nhập Gist ID để kéo dữ liệu về!");
+    showToast("Vui lòng nhập Gist ID (hoặc dán link Gist) để kéo dữ liệu về!");
     return false;
   }
   if (syncCfg.mode === "repo" && (!syncCfg.owner || !syncCfg.repo)) {
@@ -1838,30 +1989,179 @@ function validateSyncReady(needExistingId) {
   return true;
 }
 
+/* Kiểm tra kết nối, xác thực Token, kiểm tra quyền và Repo/Gist */
+async function testGitHubConnection() {
+  readSyncForm();
+  clearSyncLog();
+  if (!syncCfg.token) {
+    $("ghToken").focus();
+    showToast("Vui lòng nhập GitHub Token trước khi kiểm tra!");
+    return;
+  }
+  setSyncBusy(true, "🧪 Đang kiểm tra kết nối GitHub...");
+  logSync(`Bắt đầu kiểm tra (Chế độ: ${syncCfg.mode.toUpperCase()})...`);
+  try {
+    const uRes = await safeFetchGitHub("https://api.github.com/user", { headers: ghHeaders(false) });
+    if (!uRes.ok) throw new Error(await readGitHubError(uRes, "Xác thực Token thất bại"));
+    const user = await uRes.json();
+    const scopes = uRes.headers.get("x-oauth-scopes") || "(Fine-grained token)";
+    const tokenType = syncCfg.token.startsWith("github_pat_") ? "Fine-grained (github_pat_)" : "Classic (ghp_)";
+    logSync(`✓ Đăng nhập thành công: @${user.login} | Loại: ${tokenType} | Quyền: ${scopes}`, "ok");
+
+    if (syncCfg.mode === "gist") {
+      if (syncCfg.token.startsWith("github_pat_")) {
+        logSync("✗ GitHub không hỗ trợ Fine-grained token cho Gist! Đổi sang chế độ Repository hoặc tạo Classic token (ghp_) tích quyền 'gist'.", "err");
+        throw new Error("Token Fine-grained không dùng được cho chế độ Gist.");
+      }
+      if (scopes !== "(Fine-grained token)" && !scopes.split(",").map((s) => s.trim()).includes("gist")) {
+        logSync("⚠ Token Classic này chưa có quyền 'gist'! Hãy tạo token mới và tích ô 'gist'.", "warn");
+      }
+      if (syncCfg.gistId) {
+        const gRes = await safeFetchGitHub(`https://api.github.com/gists/${encodeURIComponent(syncCfg.gistId)}`, { headers: ghHeaders(false) });
+        if (!gRes.ok) throw new Error(await readGitHubError(gRes, "Không truy cập được Gist"));
+        const g = await gRes.json();
+        logSync(`✓ Đã tìm thấy Gist (${Object.keys(g.files || {}).join(", ")}) — Sẵn sàng đồng bộ!`, "ok");
+      } else {
+        logSync("✓ Chưa có Gist ID: bấm '⬆️ Đẩy lên GitHub' để tự động tạo Secret Gist mới.", "ok");
+      }
+    } else {
+      if (!syncCfg.owner && user.login) {
+        syncCfg.owner = user.login;
+        $("ghOwner").value = user.login;
+        saveSyncCfg();
+        logSync(`ℹ Tự điền Username: ${user.login}`, "warn");
+      }
+      if (!syncCfg.repo) throw new Error("Hãy nhập tên Repository để kiểm tra.");
+      const rRes = await safeFetchGitHub(
+        `https://api.github.com/repos/${encodeURIComponent(syncCfg.owner)}/${encodeURIComponent(syncCfg.repo)}`,
+        { headers: ghHeaders(false) }
+      );
+      if (!rRes.ok) throw new Error(await readGitHubError(rRes, "Không truy cập được Repository"));
+      const repoInfo = await rRes.json();
+      const defBranch = repoInfo.default_branch || "main";
+      if (!syncCfg.branch) {
+        syncCfg.branch = defBranch;
+        $("ghBranch").value = defBranch;
+        saveSyncCfg();
+      } else if (syncCfg.branch !== defBranch) {
+        logSync(`⚠ Nhánh mặc định của repo là '${defBranch}', bạn đang điền '${syncCfg.branch}'.`, "warn");
+      }
+      const canPush = repoInfo.permissions ? repoInfo.permissions.push : true;
+      logSync(`✓ Đã tìm thấy repo ${repoInfo.full_name} (nhánh mặc định: ${defBranch}, quyền ghi: ${canPush ? "Có" : "Không"})`, canPush ? "ok" : "err");
+      if (!canPush) throw new Error("Token chỉ có quyền đọc, chưa có quyền ghi (Contents: Read and write) vào repo này.");
+    }
+
+    $("syncStatusText").textContent = "✅ Kết nối GitHub hoạt động tốt!";
+    showToast("✅ Kết nối GitHub thành công!");
+  } catch (err) {
+    logSync("✗ " + err.message, "err");
+    $("syncStatusText").textContent = "❌ " + err.message;
+    showToast("❌ " + err.message);
+  } finally {
+    setSyncBusy(false);
+  }
+}
+
+async function resolveRepoBranch() {
+  if (syncCfg.branch) return syncCfg.branch;
+  const rRes = await safeFetchGitHub(
+    `https://api.github.com/repos/${encodeURIComponent(syncCfg.owner)}/${encodeURIComponent(syncCfg.repo)}`,
+    { headers: ghHeaders(false) }
+  );
+  if (rRes.ok) {
+    const info = await rRes.json();
+    syncCfg.branch = info.default_branch || "main";
+    $("ghBranch").value = syncCfg.branch;
+    saveSyncCfg();
+  } else {
+    syncCfg.branch = "main";
+  }
+  return syncCfg.branch;
+}
+
 async function fetchRemoteData() {
   const filename = syncCfg.file || "aether-crm-data.json";
+  const cacheBust = `&_t=${Date.now()}`;
+
   if (syncCfg.mode === "gist") {
     if (!syncCfg.gistId) return { exists: false };
-    const res = await fetch(`https://api.github.com/gists/${encodeURIComponent(syncCfg.gistId)}`, { headers: ghHeaders() });
+    const res = await safeFetchGitHub(
+      `https://api.github.com/gists/${encodeURIComponent(syncCfg.gistId)}?_t=${Date.now()}`,
+      { headers: ghHeaders(false) }
+    );
     if (res.status === 404) return { exists: false };
-    if (!res.ok) throw new Error(`GitHub lỗi ${res.status} (kiểm tra lại Token / Gist ID)`);
+    if (!res.ok) throw new Error(await readGitHubError(res, "Không đọc được Gist"));
     const gist = await res.json();
     const fileObj = gist.files && (gist.files[filename] || Object.values(gist.files)[0]);
     if (!fileObj) return { exists: false };
     let content = fileObj.content;
-    if (fileObj.truncated && fileObj.raw_url) {
-      const rawRes = await fetch(fileObj.raw_url);
+    if ((fileObj.truncated || !content) && fileObj.raw_url) {
+      const rawRes = await safeFetchGitHub(fileObj.raw_url);
+      if (!rawRes.ok) throw new Error("Không tải được nội dung Gist đầy đủ (raw_url).");
       content = await rawRes.text();
     }
     return { exists: true, data: JSON.parse(content) };
   } else {
-    const url = `https://api.github.com/repos/${encodeURIComponent(syncCfg.owner)}/${encodeURIComponent(syncCfg.repo)}/contents/${encodeURIComponent(filename)}?ref=${encodeURIComponent(syncCfg.branch)}`;
-    const res = await fetch(url, { headers: ghHeaders() });
+    const branch = await resolveRepoBranch();
+    const encodedPath = encodeRepoPath(filename);
+    const url = `https://api.github.com/repos/${encodeURIComponent(syncCfg.owner)}/${encodeURIComponent(syncCfg.repo)}/contents/${encodedPath}?ref=${encodeURIComponent(branch)}${cacheBust}`;
+    const res = await safeFetchGitHub(url, { headers: ghHeaders(false) });
     if (res.status === 404) return { exists: false };
-    if (!res.ok) throw new Error(`GitHub lỗi ${res.status} (kiểm tra lại Token / Repo)`);
+    if (!res.ok) throw new Error(await readGitHubError(res, "Không đọc được tệp trong Repo"));
     const obj = await res.json();
-    const text = base64ToUtf8(obj.content);
+    let text = "";
+    if (obj.content) {
+      text = base64ToUtf8(obj.content);
+    } else if (obj.sha) {
+      // Hỗ trợ tệp lớn > 1MB (nhiều ảnh đại diện) thông qua Git Blob API
+      const blobUrl = `https://api.github.com/repos/${encodeURIComponent(syncCfg.owner)}/${encodeURIComponent(syncCfg.repo)}/git/blobs/${encodeURIComponent(obj.sha)}`;
+      const blobRes = await safeFetchGitHub(blobUrl, { headers: ghHeaders(false) });
+      if (!blobRes.ok) throw new Error(await readGitHubError(blobRes, "Không đọc được Git Blob > 1MB"));
+      const blobObj = await blobRes.json();
+      text = base64ToUtf8(blobObj.content);
+    }
+    if (!text) return { exists: false };
     return { exists: true, sha: obj.sha, data: JSON.parse(text) };
+  }
+}
+
+async function putRepoFile(payloadStr, retryOnConflict = true) {
+  const filename = syncCfg.file || "aether-crm-data.json";
+  const branch = await resolveRepoBranch();
+  const encodedPath = encodeRepoPath(filename);
+  const apiUrl = `https://api.github.com/repos/${encodeURIComponent(syncCfg.owner)}/${encodeURIComponent(syncCfg.repo)}/contents/${encodedPath}`;
+
+  let sha = undefined;
+  const checkRes = await safeFetchGitHub(
+    `${apiUrl}?ref=${encodeURIComponent(branch)}&_t=${Date.now()}`,
+    { headers: ghHeaders(false) }
+  );
+  if (checkRes.ok) {
+    const existing = await checkRes.json();
+    sha = existing.sha;
+  } else if (checkRes.status !== 404) {
+    throw new Error(await readGitHubError(checkRes, "Không kiểm tra được tệp trên Repo"));
+  }
+
+  const body = {
+    message: `AETHER CRM Sync (${todayStr()})`,
+    content: utf8ToBase64(payloadStr),
+    branch
+  };
+  if (sha) body.sha = sha;
+
+  const putRes = await safeFetchGitHub(apiUrl, {
+    method: "PUT",
+    headers: ghHeaders(true),
+    body: JSON.stringify(body)
+  });
+
+  if (putRes.status === 409 && retryOnConflict) {
+    logSync("Phát hiện xung đột SHA (409), đang lấy SHA mới nhất và thử lại...", "warn");
+    return putRepoFile(payloadStr, false);
+  }
+  if (!putRes.ok) {
+    throw new Error(await readGitHubError(putRes, "Không ghi được vào Repo"));
   }
 }
 
@@ -1870,47 +2170,44 @@ async function pushToGitHub() {
   setSyncBusy(true, "⬆️ Đang đẩy dữ liệu lên GitHub...");
   try {
     const filename = syncCfg.file || "aether-crm-data.json";
+    if (state.isDefault || state.updatedAt === "1970-01-01T00:00:00.000Z") {
+      state.updatedAt = new Date().toISOString();
+      state.isDefault = false;
+      saveState(true);
+    }
     const payloadStr = JSON.stringify(state, null, 2);
 
     if (syncCfg.mode === "gist") {
       if (!syncCfg.gistId) {
-        const res = await fetch("https://api.github.com/gists", {
+        logSync("Đang tạo Secret Gist mới trên GitHub...");
+        const res = await safeFetchGitHub("https://api.github.com/gists", {
           method: "POST",
-          headers: ghHeaders(),
+          headers: ghHeaders(true),
           body: JSON.stringify({
             description: "AETHER CRM Personal Backup (Private Sync)",
             public: false,
             files: { [filename]: { content: payloadStr } }
           })
         });
-        if (!res.ok) throw new Error(`Không tạo được Gist (mã ${res.status})`);
+        if (!res.ok) throw new Error(await readGitHubError(res, "Không tạo được Gist"));
         const created = await res.json();
         syncCfg.gistId = created.id;
         $("ghGistId").value = created.id;
+        logSync(`✓ Đã tạo Secret Gist mới! Gist ID: ${created.id}`, "ok");
       } else {
-        const res = await fetch(`https://api.github.com/gists/${encodeURIComponent(syncCfg.gistId)}`, {
+        logSync(`Đang cập nhật Gist ${syncCfg.gistId}...`);
+        const res = await safeFetchGitHub(`https://api.github.com/gists/${encodeURIComponent(syncCfg.gistId)}`, {
           method: "PATCH",
-          headers: ghHeaders(),
+          headers: ghHeaders(true),
           body: JSON.stringify({ files: { [filename]: { content: payloadStr } } })
         });
-        if (!res.ok) throw new Error(`Không cập nhật được Gist (mã ${res.status})`);
+        if (!res.ok) throw new Error(await readGitHubError(res, "Không cập nhật được Gist"));
+        logSync(`✓ Đã cập nhật Gist ${syncCfg.gistId} (${state.people.length} hồ sơ).`, "ok");
       }
     } else {
-      const apiUrl = `https://api.github.com/repos/${encodeURIComponent(syncCfg.owner)}/${encodeURIComponent(syncCfg.repo)}/contents/${encodeURIComponent(filename)}`;
-      let sha = undefined;
-      const checkRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(syncCfg.branch)}`, { headers: ghHeaders() });
-      if (checkRes.ok) {
-        const existing = await checkRes.json();
-        sha = existing.sha;
-      }
-      const body = {
-        message: `AETHER CRM Sync (${todayStr()})`,
-        content: utf8ToBase64(payloadStr),
-        branch: syncCfg.branch
-      };
-      if (sha) body.sha = sha;
-      const putRes = await fetch(apiUrl, { method: "PUT", headers: ghHeaders(), body: JSON.stringify(body) });
-      if (!putRes.ok) throw new Error(`Không ghi được vào Repo (mã ${putRes.status})`);
+      logSync(`Đang đẩy ${filename} lên ${syncCfg.owner}/${syncCfg.repo}...`);
+      await putRepoFile(payloadStr, true);
+      logSync(`✓ Đã đẩy thành công lên ${syncCfg.owner}/${syncCfg.repo} (${state.people.length} hồ sơ).`, "ok");
     }
 
     syncCfg.lastSync = new Date().toISOString();
@@ -1918,6 +2215,7 @@ async function pushToGitHub() {
     updateSyncMetaDisplay();
     showToast("☁️ Đã đẩy dữ liệu lên GitHub thành công!");
   } catch (err) {
+    logSync("✗ " + err.message, "err");
     $("syncStatusText").textContent = "Lỗi đẩy dữ liệu: " + err.message;
     showToast("❌ " + err.message);
   } finally {
@@ -1927,13 +2225,14 @@ async function pushToGitHub() {
 
 function applyImportedState(parsed, backupForUndo = false) {
   if (!parsed || !Array.isArray(parsed.people) || !parsed.people.length) {
-    throw new Error("Dữ liệu trên GitHub không đúng định dạng AETHER CRM");
+    throw new Error("Dữ liệu không đúng định dạng AETHER CRM");
   }
   if (backupForUndo) {
     try { localStorage.setItem(UNDO_PULL_KEY, JSON.stringify(state)); } catch (e) {}
   }
   state = {
     updatedAt: parsed.updatedAt || new Date().toISOString(),
+    isDefault: false,
     people: parsed.people.map(normalizePerson),
     journal: Array.isArray(parsed.journal) ? parsed.journal : []
   };
@@ -1957,8 +2256,10 @@ async function pullFromGitHub(skipConfirm = false) {
     syncCfg.lastSync = new Date().toISOString();
     saveSyncCfg();
     updateSyncMetaDisplay();
+    logSync(`✓ Đã kéo về ${count} hồ sơ từ GitHub.`, "ok");
     showToast(`⬇️ Đã kéo về ${count} hồ sơ từ GitHub!`);
   } catch (err) {
+    logSync("✗ " + err.message, "err");
     $("syncStatusText").textContent = "Lỗi kéo dữ liệu: " + err.message;
     showToast("❌ " + err.message);
   } finally {
@@ -1972,28 +2273,36 @@ async function smartSyncGitHub() {
   try {
     const remote = await fetchRemoteData();
     if (!remote.exists) {
+      logSync("Chưa có dữ liệu trên GitHub → chuyển sang đẩy bản máy này lên.", "warn");
       setSyncBusy(false);
       await pushToGitHub();
       return;
     }
-    const localTime = new Date(state.updatedAt || 0).getTime();
+    const isLocalDefault = Boolean(state.isDefault) || state.updatedAt === "1970-01-01T00:00:00.000Z";
+    const localTime = isLocalDefault ? 0 : new Date(state.updatedAt || 0).getTime();
     const remoteTime = new Date(remote.data.updatedAt || 0).getTime();
 
-    if (remoteTime > localTime + 2000) {
-      if (confirm(`Bản trên GitHub mới hơn (${fmtDateTime(remote.data.updatedAt)}). Kéo dữ liệu mới nhất về máy?`)) {
+    if (isLocalDefault || remoteTime > localTime + 2000) {
+      const promptMsg = isLocalDefault
+        ? `Phát hiện dữ liệu thật trên GitHub (${(remote.data.people || []).length} hồ sơ, cập nhật ${fmtDateTime(remote.data.updatedAt)}). Tải về máy này?`
+        : `Bản trên GitHub mới hơn (${fmtDateTime(remote.data.updatedAt)}). Kéo dữ liệu mới nhất về máy?`;
+      if (confirm(promptMsg)) {
         applyImportedState(remote.data, true);
         syncCfg.lastSync = new Date().toISOString();
         saveSyncCfg();
         updateSyncMetaDisplay();
+        logSync(`✓ Đồng bộ thông minh: đã tải bản mới hơn (${state.people.length} hồ sơ) về máy.`, "ok");
         showToast("🔄 Đã đồng bộ bản mới hơn từ GitHub về máy!");
       } else {
         updateSyncMetaDisplay();
       }
     } else {
+      logSync("Bản trên máy này mới hơn hoặc bằng bản GitHub → đang đẩy lên...", "ok");
       setSyncBusy(false);
       await pushToGitHub();
     }
   } catch (err) {
+    logSync("✗ " + err.message, "err");
     $("syncStatusText").textContent = "Lỗi đồng bộ: " + err.message;
     showToast("❌ " + err.message);
   } finally {
@@ -2138,10 +2447,11 @@ function init() {
     btn.onclick = () => switchTab(btn.dataset.tab);
   });
 
-  // Topbar quick sync button
+  // Topbar quick sync button (luôn đọc cấu hình mới nhất từ form trước)
   $("btnQuickSync").onclick = () => {
+    readSyncForm();
     if (syncCfg.token) smartSyncGitHub();
-    else { switchTab("pwa"); showToast("Nhập GitHub Token để bắt đầu đồng bộ."); }
+    else { switchTab("pwa"); $("ghToken").focus(); showToast("Nhập GitHub Token để bắt đầu đồng bộ."); }
   };
 
   // Weekly panel controls
@@ -2228,12 +2538,14 @@ function init() {
 
   // GitHub Sync UI events
   $("ghMode").onchange = updateSyncFormUI;
+  $("ghToken").oninput = checkTokenModeCompatibility;
   $("btnToggleToken").onclick = () => {
     const isPwd = $("ghToken").type === "password";
     $("ghToken").type = isPwd ? "text" : "password";
     $("btnToggleToken").textContent = isPwd ? "🙈 Ẩn" : "👁️ Hiện";
   };
   $("btnSaveSyncCfg").onclick = () => { readSyncForm(); showToast("💾 Đã lưu cấu hình đồng bộ GitHub!"); };
+  $("btnTestSync").onclick = testGitHubConnection;
   $("btnSyncPush").onclick = pushToGitHub;
   $("btnSyncPull").onclick = () => pullFromGitHub(false);
   $("btnSyncSmart").onclick = smartSyncGitHub;
