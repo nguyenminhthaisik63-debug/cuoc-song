@@ -413,6 +413,26 @@
       margin-top: 8px; padding: 9px 11px; border-radius: 10px; font-size: 12px;
       background: var(--amber-soft); color: var(--amber); border: 1px solid rgba(245,158,11,0.3);
     }
+    .preview-list {
+      margin: 10px 0; padding: 10px 12px; border-radius: 10px;
+      background: var(--bg-elev); border: 1px solid var(--border);
+      max-height: 170px; overflow: auto; font-size: 12.5px;
+    }
+    .preview-chip {
+      display: inline-block; margin: 3px 4px 3px 0; padding: 3px 9px;
+      border-radius: 999px; background: var(--bg-soft); border: 1px solid var(--border);
+      font-size: 12px; font-weight: 600;
+    }
+    .sync-banner {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 14px; margin-bottom: 14px; border-radius: 12px;
+      background: var(--emerald-soft); color: var(--emerald);
+      border: 1px solid rgba(16,185,129,0.35); font-size: 13px; font-weight: 600;
+    }
+    .sync-banner.warn {
+      background: var(--amber-soft); color: var(--amber);
+      border-color: rgba(245,158,11,0.35);
+    }
 
     /* ===== Modal chi tiết hồ sơ & Modal Chạm Kết Nối nhanh ===== */
     dialog {
@@ -520,6 +540,12 @@
 <input type="file" id="photoIn" accept="image/*" hidden>
 
 <main class="shell">
+  <!-- Thông báo kết quả đồng bộ -->
+  <div id="syncResultBanner" class="sync-banner" hidden>
+    <span id="syncResultText"></span>
+    <button type="button" id="btnCloseSyncBanner" class="sm ghost" style="padding:2px 8px">✕</button>
+  </div>
+
   <!-- KPI Strip -->
   <section class="kpi-grid" aria-label="Tổng quan mạng lưới">
     <div class="kpi-card" id="kpiAll">
@@ -796,6 +822,19 @@
     <button id="btnPingOpenFull" type="button" class="ghost sm" style="margin-right:auto">Mở hồ sơ đầy đủ</button>
     <button id="btnPingCancel" type="button" class="ghost">Hủy</button>
     <button id="btnPingSave" type="button" class="primary">Lưu kết nối</button>
+  </div>
+</dialog>
+
+<!-- MODAL XÁC NHẬN KÉO DỮ LIỆU TỪ GITHUB (THAY THẾ WINDOW.CONFIRM TRÊN APK/WEBVIEW) -->
+<dialog id="pullConfirmDlg" class="compact-dlg">
+  <h3 id="pullDlgTitle">⬇️ Xác nhận dữ liệu từ GitHub</h3>
+  <div id="pullDlgMeta" style="font-size:12.5px;color:var(--muted)"></div>
+  <div id="pullDlgWarn" class="sync-hint" hidden></div>
+  <div class="preview-list" id="pullDlgPreview"></div>
+  <div class="dlg-actions" style="flex-wrap:wrap">
+    <button id="btnPullCancel" type="button" class="ghost" style="margin-right:auto">Hủy</button>
+    <button id="btnPullMerge" type="button" class="indigo-btn sm">➕ Gộp thêm</button>
+    <button id="btnPullReplace" type="button" class="primary sm">⬇️ Thay thế máy này</button>
   </div>
 </dialog>
 
@@ -2223,7 +2262,21 @@ async function pushToGitHub() {
   }
 }
 
-function applyImportedState(parsed, backupForUndo = false) {
+function showSyncBanner(msg, isWarn = false) {
+  const b = $("syncResultBanner");
+  if (!b) return;
+  b.classList.toggle("warn", isWarn);
+  $("syncResultText").textContent = msg;
+  b.hidden = false;
+}
+
+function isOnlyDemoProfiles(peopleArr) {
+  if (!Array.isArray(peopleArr) || peopleArr.length > 2) return false;
+  const ids = new Set(peopleArr.map((p) => p.id));
+  return ids.has("me") && (peopleArr.length === 1 || ids.has("demo1"));
+}
+
+function applyImportedState(parsed, backupForUndo = false, switchToDashboard = false) {
   if (!parsed || !Array.isArray(parsed.people) || !parsed.people.length) {
     throw new Error("Dữ liệu không đúng định dạng AETHER CRM");
   }
@@ -2238,7 +2291,106 @@ function applyImportedState(parsed, backupForUndo = false) {
   };
   saveState(true);
   updateSyncFormUI();
+  if (switchToDashboard) {
+    activeCircle = "all";
+    if ($("search")) $("search").value = "";
+    if ($("filterPulse")) $("filterPulse").value = "";
+    switchTab("crm");
+  }
   renderAll();
+}
+
+function mergeImportedState(parsed, backupForUndo = false, switchToDashboard = false) {
+  if (!parsed || !Array.isArray(parsed.people) || !parsed.people.length) {
+    throw new Error("Dữ liệu không đúng định dạng AETHER CRM");
+  }
+  if (backupForUndo) {
+    try { localStorage.setItem(UNDO_PULL_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+  const incoming = parsed.people.map(normalizePerson);
+  const byIdMap = new Map(state.people.map((p) => [p.id, p]));
+  let added = 0, updated = 0;
+
+  incoming.forEach((inc) => {
+    if (inc.id === "demo1" && state.people.length > 2) return;
+    const existing = byIdMap.get(inc.id) || state.people.find((p) => !p.isMe && p.name.trim().toLowerCase() === inc.name.trim().toLowerCase());
+    if (existing) {
+      if (existing.isMe && inc.name === "Tôi (Bản thân)") return;
+      const seenLogs = new Set((existing.log || []).map((l) => `${l.date}|${l.type}|${l.text}`));
+      (inc.log || []).forEach((l) => {
+        const k = `${l.date}|${l.type}|${l.text}`;
+        if (!seenLogs.has(k)) { existing.log.push(l); seenLogs.add(k); }
+      });
+      if (!existing.phone && inc.phone) existing.phone = inc.phone;
+      if (!existing.birth && inc.birth) existing.birth = inc.birth;
+      if (!existing.place && inc.place) existing.place = inc.place;
+      if (!existing.hobbies && inc.hobbies) existing.hobbies = inc.hobbies;
+      if (!existing.gifts && inc.gifts) existing.gifts = inc.gifts;
+      if (!existing.note && inc.note) existing.note = inc.note;
+      if (!existing.photo && inc.photo) existing.photo = inc.photo;
+      updated++;
+    } else {
+      state.people.push(inc);
+      byIdMap.set(inc.id, inc);
+      added++;
+    }
+  });
+
+  const seenJournal = new Set((state.journal || []).map((j) => `${j.date}|${j.text}`));
+  (parsed.journal || []).forEach((j) => {
+    const k = `${j.date}|${j.text}`;
+    if (!seenJournal.has(k)) { state.journal.push(j); seenJournal.add(k); }
+  });
+
+  state.isDefault = false;
+  saveState(false);
+  updateSyncFormUI();
+  if (switchToDashboard) {
+    activeCircle = "all";
+    if ($("search")) $("search").value = "";
+    if ($("filterPulse")) $("filterPulse").value = "";
+    switchTab("crm");
+  }
+  renderAll();
+  return { added, updated };
+}
+
+/* Hộp thoại xác nhận kéo dữ liệu trong app (hoạt động ổn định trên mọi APK/WebView) */
+function askPullAction(remoteData, titleText) {
+  return new Promise((resolve) => {
+    const dlg = $("pullConfirmDlg");
+    const ppl = Array.isArray(remoteData.people) ? remoteData.people : [];
+    const contacts = ppl.filter((p) => !p.isMe);
+    $("pullDlgTitle").textContent = titleText || "⬇️ Xác nhận dữ liệu từ GitHub";
+    $("pullDlgMeta").textContent = `Tổng ${ppl.length} mục (${contacts.length} liên hệ + bản thân) · Cập nhật lúc: ${fmtDateTime(remoteData.updatedAt)}`;
+
+    const warnBox = $("pullDlgWarn");
+    if (isOnlyDemoProfiles(ppl)) {
+      warnBox.hidden = false;
+      warnBox.innerHTML = "⚠️ <b>Lưu ý:</b> Tệp trên GitHub hiện <b>chỉ có 2 hồ sơ mẫu mặc định</b> (Tôi & Gia đình Mẫu). Nếu máy khác của bạn đang chứa danh sách người thật, hãy mở máy đó và bấm <b>⬆️ Đẩy lên GitHub</b> trước!";
+    } else {
+      warnBox.hidden = true;
+    }
+
+    $("pullDlgPreview").innerHTML = ppl.length
+      ? ppl.map((p) => `<span class="preview-chip">${esc(p.name)}${p.rel ? " · " + esc(p.rel) : ""}</span>`).join("")
+      : "Không có hồ sơ nào trong tệp.";
+
+    const cleanup = (choice) => {
+      $("btnPullCancel").onclick = null;
+      $("btnPullMerge").onclick = null;
+      $("btnPullReplace").onclick = null;
+      dlg.onclose = null;
+      if (dlg.open) dlg.close();
+      resolve(choice);
+    };
+
+    $("btnPullCancel").onclick = () => cleanup("cancel");
+    $("btnPullMerge").onclick = () => cleanup("merge");
+    $("btnPullReplace").onclick = () => cleanup("replace");
+    dlg.onclose = () => cleanup("cancel");
+    dlg.showModal();
+  });
 }
 
 async function pullFromGitHub(skipConfirm = false) {
@@ -2248,16 +2400,34 @@ async function pullFromGitHub(skipConfirm = false) {
     const remote = await fetchRemoteData();
     if (!remote.exists) throw new Error("Không tìm thấy tệp dữ liệu trên GitHub.");
     const count = (remote.data.people || []).length;
-    if (!skipConfirm && !confirm(`Kéo về ${count} hồ sơ từ GitHub (cập nhật lúc ${fmtDateTime(remote.data.updatedAt)}) và thay thế dữ liệu trên máy này?`)) {
+    const choice = skipConfirm ? "replace" : await askPullAction(remote.data, `⬇️ Kéo về ${count} hồ sơ từ GitHub`);
+    if (choice === "cancel") {
       updateSyncMetaDisplay();
       return;
     }
-    applyImportedState(remote.data, true);
-    syncCfg.lastSync = new Date().toISOString();
-    saveSyncCfg();
-    updateSyncMetaDisplay();
-    logSync(`✓ Đã kéo về ${count} hồ sơ từ GitHub.`, "ok");
-    showToast(`⬇️ Đã kéo về ${count} hồ sơ từ GitHub!`);
+
+    if (choice === "merge") {
+      const res = mergeImportedState(remote.data, true, true);
+      syncCfg.lastSync = new Date().toISOString();
+      saveSyncCfg();
+      updateSyncMetaDisplay();
+      const msg = `➕ Đã gộp dữ liệu từ GitHub: thêm ${res.added} hồ sơ mới, cập nhật ${res.updated} hồ sơ.`;
+      logSync("✓ " + msg, "ok");
+      showSyncBanner(msg, false);
+      showToast(msg);
+    } else {
+      applyImportedState(remote.data, true, true);
+      syncCfg.lastSync = new Date().toISOString();
+      saveSyncCfg();
+      updateSyncMetaDisplay();
+      const demoNote = isOnlyDemoProfiles(remote.data.people);
+      const msg = demoNote
+        ? `⬇️ Đã kéo về 2 hồ sơ mẫu từ GitHub. Nếu bạn có danh sách thật ở máy khác, hãy bấm "⬆️ Đẩy lên GitHub" từ máy đó trước!`
+        : `⬇️ Đã kéo về ${count} hồ sơ từ GitHub và hiển thị trên bảng điều khiển!`;
+      logSync("✓ " + msg, demoNote ? "warn" : "ok");
+      showSyncBanner(msg, demoNote);
+      showToast(`⬇️ Đã kéo về ${count} hồ sơ từ GitHub!`);
+    }
   } catch (err) {
     logSync("✗ " + err.message, "err");
     $("syncStatusText").textContent = "Lỗi kéo dữ liệu: " + err.message;
@@ -2283,18 +2453,33 @@ async function smartSyncGitHub() {
     const remoteTime = new Date(remote.data.updatedAt || 0).getTime();
 
     if (isLocalDefault || remoteTime > localTime + 2000) {
-      const promptMsg = isLocalDefault
-        ? `Phát hiện dữ liệu thật trên GitHub (${(remote.data.people || []).length} hồ sơ, cập nhật ${fmtDateTime(remote.data.updatedAt)}). Tải về máy này?`
-        : `Bản trên GitHub mới hơn (${fmtDateTime(remote.data.updatedAt)}). Kéo dữ liệu mới nhất về máy?`;
-      if (confirm(promptMsg)) {
-        applyImportedState(remote.data, true);
+      const count = (remote.data.people || []).length;
+      const choice = await askPullAction(remote.data, `🔄 GitHub có bản mới hơn (${count} hồ sơ)`);
+      if (choice === "cancel") {
+        updateSyncMetaDisplay();
+        return;
+      }
+      if (choice === "merge") {
+        const res = mergeImportedState(remote.data, true, true);
         syncCfg.lastSync = new Date().toISOString();
         saveSyncCfg();
         updateSyncMetaDisplay();
-        logSync(`✓ Đồng bộ thông minh: đã tải bản mới hơn (${state.people.length} hồ sơ) về máy.`, "ok");
-        showToast("🔄 Đã đồng bộ bản mới hơn từ GitHub về máy!");
+        const msg = `🔄 Đã gộp ${res.added} hồ sơ mới & cập nhật ${res.updated} hồ sơ từ GitHub!`;
+        logSync("✓ " + msg, "ok");
+        showSyncBanner(msg, false);
+        showToast(msg);
       } else {
+        applyImportedState(remote.data, true, true);
+        syncCfg.lastSync = new Date().toISOString();
+        saveSyncCfg();
         updateSyncMetaDisplay();
+        const demoNote = isOnlyDemoProfiles(remote.data.people);
+        const msg = demoNote
+          ? `🔄 Đã tải 2 hồ sơ mẫu từ GitHub. Hãy đẩy dữ liệu thật từ máy chính lên GitHub để đồng bộ đầy đủ!`
+          : `🔄 Đã đồng bộ ${count} hồ sơ mới nhất từ GitHub về máy!`;
+        logSync("✓ " + msg, demoNote ? "warn" : "ok");
+        showSyncBanner(msg, demoNote);
+        showToast(msg);
       }
     } else {
       logSync("Bản trên máy này mới hơn hoặc bằng bản GitHub → đang đẩy lên...", "ok");
@@ -2559,6 +2744,8 @@ function init() {
       showToast("↩️ Đã khôi phục dữ liệu trước lần kéo gần nhất!");
     } catch (e) {}
   };
+
+  $("btnCloseSyncBanner").onclick = () => { $("syncResultBanner").hidden = true; };
 
   renderAll();
   initPWA();
