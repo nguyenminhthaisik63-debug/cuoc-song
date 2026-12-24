@@ -491,6 +491,69 @@
 
     .empty { text-align: center; padding: 24px 12px; color: var(--muted); font-size: 13px; }
 
+    /* ===== Nguyên tắc & Kiến thức (Knowledge Base) ===== */
+    .kb-hero {
+      background: linear-gradient(135deg, var(--gold-soft), var(--indigo-soft));
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .kb-hero-body { flex: 1; min-width: 240px; }
+    .kb-hero-kicker {
+      font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--gold); font-weight: 700; margin-bottom: 5px;
+    }
+    .kb-hero-title { font-size: 16px; font-weight: 800; margin: 0 0 6px; }
+    .kb-hero-text { font-size: 13px; color: var(--ink); opacity: 0.9; margin: 0; white-space: pre-line; }
+    .kb-hero-actions { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
+
+    .kb-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 12px;
+    }
+    .kb-card {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+    .kb-card:hover { border-color: var(--border-strong); transform: translateY(-1px); }
+    .kb-card.pinned { border-color: rgba(212, 175, 55, 0.55); box-shadow: inset 0 0 0 1px rgba(212, 175, 55, 0.18); }
+    .kb-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .kb-card-title { font-size: 14.5px; font-weight: 800; line-height: 1.35; }
+    .kb-card-body {
+      font-size: 13px; color: var(--ink); opacity: 0.92; line-height: 1.55;
+      white-space: pre-line; flex: 1;
+    }
+    .kb-card-source {
+      font-size: 11.5px; color: var(--muted); font-style: italic;
+      background: var(--bg-soft); padding: 5px 9px; border-radius: 8px;
+    }
+    .kb-card-foot {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding-top: 8px; border-top: 1px solid var(--border);
+    }
+    .kb-card-meta { font-size: 11px; color: var(--muted); }
+    .kb-card-actions { display: flex; gap: 5px; }
+    .kb-pin-btn {
+      background: transparent; border: 1px solid var(--border);
+      padding: 4px 8px; font-size: 12px; border-radius: 8px; color: var(--muted);
+    }
+    .kb-pin-btn.active {
+      background: var(--gold-soft); color: var(--gold); border-color: rgba(212, 175, 55, 0.45);
+    }
+
     /* ===== Responsive cho điện thoại & máy tính bảng ===== */
     @media (max-width: 980px) {
       .bento-grid { grid-template-columns: 1fr; }
@@ -575,6 +638,7 @@
     <div class="tab-group">
       <button class="tab-btn active" data-tab="crm">Trung tâm CRM / Dunbar</button>
       <button class="tab-btn" data-tab="tree">Sơ đồ Gia phả</button>
+      <button class="tab-btn" data-tab="knowledge">📚 Nguyên tắc & Kiến thức</button>
       <button class="tab-btn" data-tab="pwa">☁️ Đồng bộ GitHub & PWA</button>
     </div>
     <button class="sm ghost" id="btnToggleAllPanels">Thu gọn / Mở bảng phụ</button>
@@ -685,7 +749,47 @@
     </div>
   </section>
 
-  <!-- VIEW 3: GITHUB SYNC & PWA -->
+  <!-- VIEW 3: NGUYÊN TẮC & KIẾN THỨC MỐI QUAN HỆ -->
+  <section id="view-knowledge" hidden>
+    <div class="kb-hero" id="kbHero">
+      <div class="kb-hero-body">
+        <div class="kb-hero-kicker" id="kbHeroKicker">💡 Nguyên tắc nhắc nhớ hôm nay</div>
+        <h3 class="kb-hero-title" id="kbHeroTitle">Đang tải...</h3>
+        <p class="kb-hero-text" id="kbHeroText"></p>
+      </div>
+      <div class="kb-hero-actions">
+        <button type="button" id="btnKbShuffle" class="sm ghost" title="Xem nguyên tắc khác">🎲 Đổi câu</button>
+        <button type="button" id="btnKbAddTop" class="primary sm">+ Thêm kiến thức / chiêm nghiệm</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <h2>📚 Kho Nguyên Tắc, Kiến Thức & Chiêm Nghiệm Cá Nhân</h2>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button type="button" id="btnKbRestore" class="sm ghost" title="Khôi phục các nguyên tắc mặc định bị xóa (không mất ghi chú cá nhân)">↺ Khôi phục mặc định</button>
+          <button type="button" id="btnKbAdd" class="primary sm">+ Thêm mới</button>
+        </div>
+      </div>
+      <div class="panel-body">
+        <div class="circle-pills" id="kbTypePills"></div>
+        <div class="toolbar">
+          <input id="kbSearch" placeholder="Tìm nguyên tắc, bài học, từ khóa, nguồn...">
+          <select id="kbFilterCat">
+            <option value="">Tất cả chủ đề</option>
+          </select>
+          <select id="kbSort">
+            <option value="pinned">Ưu tiên đã ghim</option>
+            <option value="newest">Mới cập nhật nhất</option>
+            <option value="title">Tiêu đề A → Z</option>
+          </select>
+        </div>
+        <div class="kb-grid" id="kbGrid"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW 4: GITHUB SYNC & PWA -->
   <section id="view-pwa" hidden>
     <!-- BƯỚC 1: ĐỒNG BỘ NHANH GITHUB GIST / REPO -->
     <div class="panel">
@@ -936,6 +1040,46 @@
   </div>
 </dialog>
 
+<!-- MODAL THÊM / CHỈNH SỬA KIẾN THỨC & CHIÊM NGHIỆM -->
+<dialog id="kbDlg">
+  <h3 id="kbDlgTitle">Thêm kiến thức & chiêm nghiệm</h3>
+  <label>Tiêu đề nguyên tắc / bài học *
+    <input id="kbTitle" placeholder="Ví dụ: Lắng nghe để thấu hiểu, không phải để đáp trả...">
+  </label>
+
+  <div class="form-row">
+    <label>Phân loại
+      <select id="kbType">
+        <option value="principle">🧭 Nguyên tắc sống</option>
+        <option value="knowledge">📖 Kiến thức / Kỹ năng</option>
+        <option value="reflection">✨ Chiêm nghiệm cá nhân</option>
+      </select>
+    </label>
+    <label>Chủ đề
+      <input id="kbCategory" list="kbCatList" placeholder="Giao tiếp, Ranh giới, Gia đình...">
+      <datalist id="kbCatList"></datalist>
+    </label>
+  </div>
+
+  <label>Nội dung chi tiết & cách áp dụng *
+    <textarea id="kbContent" rows="5" placeholder="Viết rõ nguyên tắc, ví dụ thực tế hoặc điều bạn rút ra cho bản thân..."></textarea>
+  </label>
+
+  <label>Nguồn / Bối cảnh (tùy chọn)
+    <input id="kbSource" placeholder="Ví dụ: Đắc Nhân Tâm, Trải nghiệm cá nhân, Lời bố dặn...">
+  </label>
+
+  <label class="chk-row" style="margin-top:12px">
+    <input id="kbPinned" type="checkbox"> ⭐ Ghim lên đầu danh sách
+  </label>
+
+  <div class="dlg-actions">
+    <button class="danger" id="btnKbDel" type="button">Xóa</button>
+    <button id="btnKbCancel" type="button" class="ghost">Hủy</button>
+    <button class="primary" id="btnKbSave" type="button">Lưu kiến thức</button>
+  </div>
+</dialog>
+
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -968,12 +1112,155 @@ const RELS = [
   "Bạn thân","Đồng môn","Cố vấn","Thầy/cô","Đối tác","Đồng nghiệp","Khác"
 ];
 
+const KB_TYPES = {
+  principle:  { label: "🧭 Nguyên tắc sống",      short: "Nguyên tắc",   color: "var(--gold)" },
+  knowledge:  { label: "📖 Kiến thức / Kỹ năng",  short: "Kiến thức",    color: "var(--indigo)" },
+  reflection: { label: "✨ Chiêm nghiệm cá nhân", short: "Chiêm nghiệm", color: "var(--emerald)" }
+};
+
+const KB_CATEGORIES = [
+  "Nền tảng & Giao tiếp",
+  "Niềm tin & Ranh giới",
+  "Cho & Nhận",
+  "Xung đột & Ứng xử",
+  "Duy trì & Chiều sâu",
+  "Gia đình & Tri kỷ",
+  "Công việc & Đối tác",
+  "Chiêm nghiệm cá nhân"
+];
+
+const DEFAULT_KNOWLEDGE = [
+  {
+    id: "kb_def_01",
+    title: "Lắng nghe để thấu hiểu, không phải để đáp trả",
+    type: "principle",
+    category: "Nền tảng & Giao tiếp",
+    content: "Khi người khác chia sẻ, hãy tạm gác việc phán xét hay vội đưa lời khuyên. Đôi khi điều họ cần nhất không phải là giải pháp ngay lập tức, mà là sự hiện diện trọn vẹn và cảm giác mình thực sự được lắng nghe.",
+    source: "Nguyên tắc giao tiếp nền tảng",
+    pinned: true,
+    isBuiltin: true
+  },
+  {
+    id: "kb_def_02",
+    title: "Chân thành đi trước, khéo léo theo sau",
+    type: "principle",
+    category: "Nền tảng & Giao tiếp",
+    content: "Mọi kỹ năng giao tiếp chỉ có giá trị bền lâu khi đặt trên nền tảng thiện ý. Sự khéo léo thiếu chân thành có thể tạo ấn tượng nhanh nhưng sẽ làm xói mòn niềm tin rất sớm.",
+    source: "Nguyên tắc sống",
+    pinned: false,
+    isBuiltin: true
+  },
+  {
+    id: "kb_def_03",
+    title: "Giữ lời hứa từ những việc nhỏ nhất",
+    type: "principle",
+    category: "Niềm tin & Ranh giới",
+    content: "Niềm tin không được xây bằng những lời nói hoa mỹ mà bằng sự nhất quán giữa lời nói và hành động hằng ngày. Hãy hứa ít lại, cân nhắc kỹ trước khi nhận lời, nhưng đã hứa thì làm đến nơi đến chốn.",
+    source: "Xây dựng uy tín cá nhân",
+    pinned: true,
+    isBuiltin: true
+  },
+  {
+    id: "kb_def_04",
+    title: "Ranh giới rõ ràng tạo nên mối quan hệ bền vững",
+    type: "principle",
+    category: "Niềm tin & Ranh giới",
+    content: "Biết nói 'không' một cách bình tĩnh, lịch sự và tôn trọng không gian riêng của nhau giúp cả hai không bị kiệt sức hay tích tụ oán trách ngầm. Người thực sự tôn trọng bạn sẽ tôn trọng ranh giới của bạn.",
+    source: "Tâm lý học mối quan hệ",
+    pinned: false,
+    isBuiltin: true
+  },
+  {
+    id: "kb_def_05",
+    title: "Cho đi trước khi mong cầu, nhưng không đánh mất mình",
+    type: "principle",
+    category: "Cho & Nhận",
+    content: "Chủ động quan tâm và giúp đỡ vô tư giúp mở rộng lòng tin và tạo thiện cảm sâu sắc. Tuy nhiên, mối quan hệ lành mạnh luôn có sự qua lại tương xứng — tránh duy trì sự cho đi một chiều kéo dài khiến bạn cạn kiệt năng lượng.",
+    source: "Cân bằng Cho & Nhận",
+    pinned: false,
+    isBuiltin: true
+  },
+  {
+    id: "kb_def_06",
+    title: "Nhớ và hỏi thăm những chi tiết nhỏ",
+    type: "principle",
+    category: "Cho & Nhận",
+    content: "Ghi nhớ một ngày quan trọng, sở thích, tên người thân hay câu chuyện họ từng kể lần trước rồi hỏi thăm đúng lúc là cách tinh tế nhất để nói rằng: 'Bạn thực sự quan trọng với tôi'.",
+    source: "Nghệ thuật kết nối sâu",
+    pinned: false,
+    isBuiltin: true
+  },
+  {
+    id: "kb_def_07",
+    title: "Phản biện vấn đề, không công kích con người",
+    type: "principle",
+    category: "Xung đột & Ứng xử",
+    content: "Khi bất đồng quan điểm, hãy nói về hành vi cụ thể và tác động của nó ('việc này làm mình thấy...') thay vì dán nhãn tính cách ('lúc nào bạn cũng...'). Mục tiêu là cùng giải quyết vấn đề, không phải thắng - thua.",
+    source: "Giao tiếp bất bạo động (NVC)",
+    pinned: false,
+    isBuiltin: true
+  },
+  {
+    id: "kb_def_08",
+    title: "Sửa sai sớm, xin lỗi thẳng thắn không kèm 'nhưng'",
+    type: "principle",
+    category: "Xung đột & Ứng xử",
+    content: "Một lời xin lỗi rõ ràng, nhận trách nhiệm và không đổ lỗi hoàn cảnh có thể cứu vãn mối quan hệ nhiều năm. Cái tôi quá lớn thường khiến ta đánh mất những người đáng quý nhất.",
+    source: "Trưởng thành cảm xúc",
+    pinned: false,
+    isBuiltin: true
+  },
+  {
+    id: "kb_def_09",
+    title: "Khen ngợi công khai, góp ý riêng tư",
+    type: "principle",
+    category: "Xung đột & Ứng xử",
+    content: "Ghi nhận công lao của người khác trước tập thể và góp ý chân thành trong không gian riêng giúp bảo vệ thể diện của họ. Khi không bị đặt vào thế phòng thủ, con người dễ lắng nghe và thay đổi hơn rất nhiều.",
+    source: "Ứng xử trong gia đình & công việc",
+    pinned: false,
+    isBuiltin: true
+  },
+  {
+    id: "kb_def_10",
+    title: "Chất lượng hơn số lượng (Quy luật Dunbar)",
+    type: "knowledge",
+    category: "Duy trì & Chiều sâu",
+    content: "Thời gian và năng lượng cảm xúc của mỗi người đều hữu hạn (não bộ thường chỉ duy trì sâu khoảng 5 người cốt lõi và 15 người bạn thân). Hãy đầu tư ưu tiên cho vòng tròn gần nhất thay vì cố làm hài lòng tất cả mọi người.",
+    source: "Robin Dunbar — Vòng tròn kết nối",
+    pinned: false,
+    isBuiltin: true
+  },
+  {
+    id: "kb_def_11",
+    title: "Giữ nhịp kết nối ngay cả khi không có việc cần",
+    type: "principle",
+    category: "Duy trì & Chiều sâu",
+    content: "Đừng chỉ nhắn tin hay gọi điện khi cần nhờ vả. Một cuộc gọi ngắn cuối tuần, một lời chúc chân thành hay chia sẻ một bài viết thú vị giúp mối quan hệ luôn ấm áp và tự nhiên.",
+    source: "Nuôi dưỡng mối quan hệ dài hạn",
+    pinned: false,
+    isBuiltin: true
+  },
+  {
+    id: "kb_def_12",
+    title: "Chấp nhận sự khác biệt & mỗi người có một chặng đường",
+    type: "principle",
+    category: "Duy trì & Chiều sâu",
+    content: "Không phải ai cũng có cùng nhịp sống hay hệ giá trị với bạn mãi mãi. Có người đi cùng cả đời, có người chỉ đồng hành một chặng. Hãy trân trọng giai đoạn đẹp đã qua và buông nhẹ nhàng khi không còn cùng tần số.",
+    source: "Chiêm nghiệm cuộc sống",
+    pinned: false,
+    isBuiltin: true
+  }
+];
+
 let state = loadState();
 let ui = loadUI();
 let syncCfg = loadSyncCfg();
 let activeCircle = "all";
 let activeTab = "crm";
+let activeKbType = "all";
 let editingId = null;
+let editingKbId = null;
+let kbHeroIdx = null;
 let pingTargetId = null;
 let pingSelectedType = "Gọi điện";
 let draftLog = [];
@@ -1020,6 +1307,24 @@ function normalizePerson(p) {
   };
 }
 
+function normalizeKnowledgeItem(k) {
+  return {
+    id: k.id || ("kb_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6)),
+    title: String(k.title || "Chưa đặt tiêu đề").trim(),
+    type: KB_TYPES[k.type] ? k.type : "principle",
+    category: String(k.category || "Chiêm nghiệm cá nhân").trim(),
+    content: String(k.content || "").trim(),
+    source: String(k.source || "").trim(),
+    pinned: Boolean(k.pinned),
+    isBuiltin: Boolean(k.isBuiltin),
+    updatedAt: k.updatedAt || todayStr()
+  };
+}
+
+function defaultKnowledge() {
+  return DEFAULT_KNOWLEDGE.map((item) => normalizeKnowledgeItem({ ...item, updatedAt: "2026-01-01" }));
+}
+
 function defaultState() {
   const today = todayStr();
   return {
@@ -1029,7 +1334,8 @@ function defaultState() {
       normalizePerson({ id: "me", name: "Tôi (Bản thân)", rel: "Bản thân", circle: "core", status: "close", isMe: true }),
       normalizePerson({ id: "demo1", name: "Gia đình (Mẫu)", rel: "Bố / Mẹ", circle: "core", status: "close", hobbies: "Gọi điện cuối tuần", note: "Thường gọi về nhà mỗi cuối tuần.", log: [{ date: today, type: "Gọi điện", text: "Hỏi thăm sức khỏe cuối tuần" }] })
     ],
-    journal: []
+    journal: [],
+    knowledge: defaultKnowledge()
   };
 }
 
@@ -1043,7 +1349,8 @@ function loadState() {
           updatedAt: parsed.updatedAt || "1970-01-01T00:00:00.000Z",
           isDefault: Boolean(parsed.isDefault),
           people: parsed.people.map(normalizePerson),
-          journal: Array.isArray(parsed.journal) ? parsed.journal : []
+          journal: Array.isArray(parsed.journal) ? parsed.journal : [],
+          knowledge: Array.isArray(parsed.knowledge) ? parsed.knowledge.map(normalizeKnowledgeItem) : defaultKnowledge()
         };
       }
     }
@@ -1054,7 +1361,8 @@ function loadState() {
         return {
           updatedAt: new Date().toISOString(),
           people: legacy.people.map(normalizePerson),
-          journal: []
+          journal: [],
+          knowledge: defaultKnowledge()
         };
       }
     }
@@ -1636,8 +1944,236 @@ function renderAll() {
   renderRadar();
   renderAnalytics();
   renderJournal();
+  renderKnowledge();
   if (activeTab === "tree") renderTree();
   updateSyncMetaDisplay();
+}
+
+/* ===== KHO NGUYÊN TẮC, KIẾN THỨC & CHIÊM NGHIỆM CÁ NHÂN ===== */
+function getKnowledgeList() {
+  if (!Array.isArray(state.knowledge)) state.knowledge = defaultKnowledge();
+  return state.knowledge;
+}
+
+function renderKnowledgeHero() {
+  const list = getKnowledgeList();
+  if (!list.length) {
+    $("kbHeroKicker").textContent = "💡 Nguyên tắc nhắc nhớ hôm nay";
+    $("kbHeroTitle").textContent = "Chưa có nguyên tắc hay chiêm nghiệm nào";
+    $("kbHeroText").textContent = "Nhấn '+ Thêm kiến thức / chiêm nghiệm' để ghi lại điều bạn tâm đắc, hoặc bấm '↺ Khôi phục mặc định'.";
+    return;
+  }
+  if (kbHeroIdx === null || kbHeroIdx >= list.length) {
+    const d = new Date();
+    const daySeed = d.getFullYear() * 366 + d.getMonth() * 31 + d.getDate();
+    kbHeroIdx = daySeed % list.length;
+  }
+  const item = list[kbHeroIdx];
+  const t = KB_TYPES[item.type] || KB_TYPES.principle;
+  $("kbHeroKicker").textContent = `💡 Nhắc nhớ hôm nay · ${t.short}${item.category ? " · " + item.category : ""}`;
+  $("kbHeroTitle").textContent = item.title;
+  $("kbHeroText").textContent = item.content;
+}
+
+function renderKnowledge() {
+  const list = getKnowledgeList();
+  renderKnowledgeHero();
+
+  // Cập nhật datalist & dropdown chủ đề
+  const catSet = new Set(KB_CATEGORIES);
+  list.forEach((k) => { if (k.category) catSet.add(k.category); });
+  const cats = Array.from(catSet);
+  if ($("kbCatList")) {
+    $("kbCatList").innerHTML = cats.map((c) => `<option value="${esc(c)}">`).join("");
+  }
+  const filterCatEl = $("kbFilterCat");
+  if (filterCatEl) {
+    const prevCat = filterCatEl.value;
+    filterCatEl.innerHTML = `<option value="">Tất cả chủ đề (${cats.length})</option>` +
+      cats.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
+    filterCatEl.value = cats.includes(prevCat) ? prevCat : "";
+  }
+
+  // Render filter pills theo phân loại
+  const counts = {
+    all: list.length,
+    pinned: list.filter((k) => k.pinned).length,
+    principle: list.filter((k) => k.type === "principle").length,
+    knowledge: list.filter((k) => k.type === "knowledge").length,
+    reflection: list.filter((k) => k.type === "reflection").length
+  };
+  const pillDefs = [
+    { key: "all", label: `Tất cả (${counts.all})`, color: "" },
+    { key: "pinned", label: `⭐ Đã ghim (${counts.pinned})`, color: "" },
+    { key: "principle", label: `Nguyên tắc (${counts.principle})`, color: "var(--gold)" },
+    { key: "knowledge", label: `Kiến thức (${counts.knowledge})`, color: "var(--indigo)" },
+    { key: "reflection", label: `Chiêm nghiệm cá nhân (${counts.reflection})`, color: "var(--emerald)" }
+  ];
+  $("kbTypePills").innerHTML = pillDefs.map((p) => `
+    <button type="button" class="circle-pill ${activeKbType === p.key ? "active" : ""}" data-kbtype="${p.key}">
+      ${p.color ? `<span class="circle-dot" style="background:${p.color}"></span>` : ""}${p.label}
+    </button>`).join("");
+  $("kbTypePills").querySelectorAll("[data-kbtype]").forEach((btn) => {
+    btn.onclick = () => { activeKbType = btn.dataset.kbtype; renderKnowledge(); };
+  });
+
+  // Lọc & sắp xếp
+  const q = ($("kbSearch")?.value || "").trim().toLowerCase();
+  const cat = $("kbFilterCat")?.value || "";
+  const sortBy = $("kbSort")?.value || "pinned";
+
+  let arr = list.slice();
+  if (activeKbType === "pinned") arr = arr.filter((k) => k.pinned);
+  else if (activeKbType !== "all") arr = arr.filter((k) => k.type === activeKbType);
+  if (cat) arr = arr.filter((k) => k.category === cat);
+  if (q) {
+    arr = arr.filter((k) =>
+      [k.title, k.content, k.category, k.source].join(" ").toLowerCase().includes(q)
+    );
+  }
+
+  if (sortBy === "pinned") {
+    arr.sort((a, b) => Number(b.pinned) - Number(a.pinned) || (b.updatedAt || "").localeCompare(a.updatedAt || "") || a.title.localeCompare(b.title, "vi"));
+  } else if (sortBy === "newest") {
+    arr.sort((a, b) => (b.updatedAt || "").localeCompare(a.updatedAt || "") || a.title.localeCompare(b.title, "vi"));
+  } else if (sortBy === "title") {
+    arr.sort((a, b) => a.title.localeCompare(b.title, "vi"));
+  }
+
+  if (!arr.length) {
+    $("kbGrid").innerHTML = `<div class="empty" style="grid-column:1/-1">Không tìm thấy mục kiến thức nào phù hợp. Nhấn <b>+ Thêm mới</b> để ghi lại kiến thức hoặc chiêm nghiệm của riêng bạn.</div>`;
+    return;
+  }
+
+  $("kbGrid").innerHTML = arr.map((k) => {
+    const t = KB_TYPES[k.type] || KB_TYPES.principle;
+    return `
+      <article class="kb-card ${k.pinned ? "pinned" : ""}">
+        <div class="kb-card-head">
+          <div class="kb-card-title">${esc(k.title)}</div>
+          <button type="button" class="kb-pin-btn ${k.pinned ? "active" : ""}" data-kbpin="${esc(k.id)}" title="${k.pinned ? "Bỏ ghim" : "Ghim lên đầu"}">${k.pinned ? "⭐" : "☆"}</button>
+        </div>
+        <div class="tag-row">
+          <span class="tag" style="color:${t.color}">${t.short}</span>
+          ${k.category ? `<span class="tag">${esc(k.category)}</span>` : ""}
+          ${k.isBuiltin ? `<span class="tag">Cơ bản</span>` : `<span class="tag" style="color:var(--emerald)">Của tôi</span>`}
+        </div>
+        <div class="kb-card-body">${esc(k.content)}</div>
+        ${k.source ? `<div class="kb-card-source">📌 ${esc(k.source)}</div>` : ""}
+        <div class="kb-card-foot">
+          <span class="kb-card-meta">Cập nhật: ${fmtD(k.updatedAt) || "—"}</span>
+          <div class="kb-card-actions">
+            <button type="button" class="sm ghost" data-kbedit="${esc(k.id)}">✏️ Sửa</button>
+            <button type="button" class="sm danger" data-kbdel="${esc(k.id)}" title="Xóa mục này">✕</button>
+          </div>
+        </div>
+      </article>`;
+  }).join("");
+
+  $("kbGrid").querySelectorAll("[data-kbpin]").forEach((btn) => {
+    btn.onclick = () => toggleKbPin(btn.dataset.kbpin);
+  });
+  $("kbGrid").querySelectorAll("[data-kbedit]").forEach((btn) => {
+    btn.onclick = () => openKbDlg(btn.dataset.kbedit);
+  });
+  $("kbGrid").querySelectorAll("[data-kbdel]").forEach((btn) => {
+    btn.onclick = () => deleteKbItem(btn.dataset.kbdel);
+  });
+}
+
+function openKbDlg(id) {
+  editingKbId = id || null;
+  const list = getKnowledgeList();
+  const item = id
+    ? list.find((k) => k.id === id)
+    : { title: "", type: activeKbType === "knowledge" || activeKbType === "reflection" ? activeKbType : "reflection", category: "Chiêm nghiệm cá nhân", content: "", source: "", pinned: false };
+  if (!item) return;
+  $("kbDlgTitle").textContent = id ? "✏️ Chỉnh sửa kiến thức / nguyên tắc" : "✨ Thêm kiến thức & chiêm nghiệm cá nhân";
+  $("kbTitle").value = item.title || "";
+  $("kbType").value = KB_TYPES[item.type] ? item.type : "reflection";
+  $("kbCategory").value = item.category || "";
+  $("kbContent").value = item.content || "";
+  $("kbSource").value = item.source || "";
+  $("kbPinned").checked = Boolean(item.pinned);
+  $("btnKbDel").style.display = id ? "" : "none";
+  $("kbDlg").showModal();
+  setTimeout(() => $("kbTitle").focus(), 40);
+}
+
+function saveKbItem() {
+  const title = $("kbTitle").value.trim();
+  const content = $("kbContent").value.trim();
+  if (!title) { $("kbTitle").focus(); showToast("Vui lòng nhập tiêu đề!"); return; }
+  if (!content) { $("kbContent").focus(); showToast("Vui lòng nhập nội dung kiến thức hoặc chiêm nghiệm!"); return; }
+
+  const list = getKnowledgeList();
+  const payload = {
+    title,
+    type: $("kbType").value,
+    category: $("kbCategory").value.trim() || "Chiêm nghiệm cá nhân",
+    content,
+    source: $("kbSource").value.trim(),
+    pinned: $("kbPinned").checked,
+    updatedAt: todayStr()
+  };
+
+  if (editingKbId) {
+    const idx = list.findIndex((k) => k.id === editingKbId);
+    if (idx !== -1) {
+      list[idx] = normalizeKnowledgeItem({ ...list[idx], ...payload, id: editingKbId });
+    }
+    showToast("Đã cập nhật kiến thức!");
+  } else {
+    const newItem = normalizeKnowledgeItem({ ...payload, isBuiltin: false });
+    list.unshift(newItem);
+    kbHeroIdx = 0;
+    showToast("✨ Đã thêm kiến thức / chiêm nghiệm mới!");
+  }
+
+  saveState();
+  $("kbDlg").close();
+  renderKnowledge();
+}
+
+function deleteKbItem(id) {
+  const list = getKnowledgeList();
+  const item = list.find((k) => k.id === id);
+  if (!item) return;
+  if (!confirm(`Xóa mục "${item.title}"?`)) return;
+  state.knowledge = list.filter((k) => k.id !== id);
+  if (kbHeroIdx !== null && kbHeroIdx >= state.knowledge.length) kbHeroIdx = 0;
+  saveState();
+  if ($("kbDlg").open) $("kbDlg").close();
+  renderKnowledge();
+  showToast(`Đã xóa "${item.title}"`);
+}
+
+function toggleKbPin(id) {
+  const item = getKnowledgeList().find((k) => k.id === id);
+  if (!item) return;
+  item.pinned = !item.pinned;
+  saveState();
+  renderKnowledge();
+  showToast(item.pinned ? "⭐ Đã ghim lên đầu" : "Đã bỏ ghim");
+}
+
+function restoreDefaultKnowledge() {
+  const list = getKnowledgeList();
+  const existingIds = new Set(list.map((k) => k.id));
+  let added = 0;
+  defaultKnowledge().forEach((def) => {
+    if (!existingIds.has(def.id)) {
+      list.push(def);
+      added++;
+    }
+  });
+  if (!added) {
+    showToast("Tất cả nguyên tắc mặc định đều đã có sẵn!");
+    return;
+  }
+  saveState();
+  renderKnowledge();
+  showToast(`↺ Đã khôi phục ${added} nguyên tắc mặc định!`);
 }
 
 /* ===== MODAL HỒ SƠ CHI TIẾT ===== */
@@ -2287,7 +2823,8 @@ function applyImportedState(parsed, backupForUndo = false, switchToDashboard = f
     updatedAt: parsed.updatedAt || new Date().toISOString(),
     isDefault: false,
     people: parsed.people.map(normalizePerson),
-    journal: Array.isArray(parsed.journal) ? parsed.journal : []
+    journal: Array.isArray(parsed.journal) ? parsed.journal : [],
+    knowledge: Array.isArray(parsed.knowledge) ? parsed.knowledge.map(normalizeKnowledgeItem) : defaultKnowledge()
   };
   saveState(true);
   updateSyncFormUI();
@@ -2341,6 +2878,20 @@ function mergeImportedState(parsed, backupForUndo = false, switchToDashboard = f
     const k = `${j.date}|${j.text}`;
     if (!seenJournal.has(k)) { state.journal.push(j); seenJournal.add(k); }
   });
+
+  if (Array.isArray(parsed.knowledge)) {
+    const curKb = getKnowledgeList();
+    const kbMap = new Map(curKb.map((k) => [k.id, k]));
+    parsed.knowledge.map(normalizeKnowledgeItem).forEach((inc) => {
+      const ex = kbMap.get(inc.id);
+      if (!ex) {
+        curKb.push(inc);
+        kbMap.set(inc.id, inc);
+      } else if ((inc.updatedAt || "") > (ex.updatedAt || "")) {
+        Object.assign(ex, inc);
+      }
+    });
+  }
 
   state.isDefault = false;
   saveState(false);
@@ -2526,8 +3077,10 @@ function switchTab(tab) {
   document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
   $("view-crm").hidden = tab !== "crm";
   $("view-tree").hidden = tab !== "tree";
+  $("view-knowledge").hidden = tab !== "knowledge";
   $("view-pwa").hidden = tab !== "pwa";
   if (tab === "tree") renderTree();
+  if (tab === "knowledge") renderKnowledge();
 }
 
 function initPWA() {
@@ -2744,6 +3297,26 @@ function init() {
       showToast("↩️ Đã khôi phục dữ liệu trước lần kéo gần nhất!");
     } catch (e) {}
   };
+
+  // Knowledge & Principles events
+  $("btnKbAdd").onclick = () => openKbDlg(null);
+  $("btnKbAddTop").onclick = () => openKbDlg(null);
+  $("btnKbRestore").onclick = restoreDefaultKnowledge;
+  $("btnKbShuffle").onclick = () => {
+    const list = getKnowledgeList();
+    if (list.length <= 1) return;
+    let next = Math.floor(Math.random() * list.length);
+    if (next === kbHeroIdx) next = (next + 1) % list.length;
+    kbHeroIdx = next;
+    renderKnowledgeHero();
+  };
+  $("kbSearch").oninput = renderKnowledge;
+  $("kbFilterCat").onchange = renderKnowledge;
+  $("kbSort").onchange = renderKnowledge;
+  $("btnKbSave").onclick = saveKbItem;
+  $("btnKbCancel").onclick = () => $("kbDlg").close();
+  $("btnKbDel").onclick = () => { if (editingKbId) deleteKbItem(editingKbId); };
+  $("kbContent").onkeydown = (e) => { if ((e.ctrlKey || e.metaKey) && e.key === "Enter") saveKbItem(); };
 
   $("btnCloseSyncBanner").onclick = () => { $("syncResultBanner").hidden = true; };
 

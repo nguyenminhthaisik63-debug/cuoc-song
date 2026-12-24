@@ -1,5 +1,5 @@
-// AETHER CRM — Service Worker (Offline-First PWA v4)
-const CACHE_NAME = "aether-crm-cache-v4";
+// AETHER CRM — Service Worker (Offline-First PWA v5)
+const CACHE_NAME = "aether-crm-cache-v5";
 const PRECACHE_ASSETS = [
   "./",
   "./index.html",
