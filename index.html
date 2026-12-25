@@ -355,25 +355,54 @@
     .journal-entry small { display: block; color: var(--muted); font-size: 11px; margin-bottom: 2px; }
 
     /* ===== Gia phả (Tree View) ===== */
+    .tree-controls {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; margin-bottom: 12px;
+      padding: 10px 12px; border-radius: 12px;
+      background: var(--bg-elev); border: 1px solid var(--border);
+    }
+    .tree-selector-group { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+    .tree-selector-group select {
+      padding: 7px 11px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong); background: var(--bg-card);
+      font-size: 13px; font-weight: 600; min-width: 210px;
+    }
+    .tree-subbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 8px; margin-bottom: 10px;
+    }
+    .tree-legend {
+      display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
+      font-size: 11.5px; color: var(--muted); margin-top: 10px;
+    }
+    .tree-legend span { display: inline-flex; align-items: center; gap: 5px; }
+    .legend-line { display: inline-block; width: 20px; height: 0; border-top: 2px solid var(--border-strong); }
+    .legend-line.spouse { border-top: 2px dashed var(--gold); }
+    .legend-line.custom { border-top: 2px dotted var(--indigo); }
     #treeWrap {
       overflow: auto; border: 1px dashed var(--border-strong); border-radius: 14px;
       padding: 18px; min-height: 420px; max-height: 74vh; background: var(--bg-elev);
     }
     #tree { position: relative; margin: 0 auto; }
-    #tree svg { position: absolute; left: 0; top: 0; pointer-events: none; }
+    #tree svg { position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible; }
     .tree-node {
-      position: absolute; width: 166px; height: 88px;
+      position: absolute; width: 178px; height: 94px;
       border: 2px solid var(--border-strong); border-radius: 12px;
-      background: var(--bg-card); padding: 8px; cursor: pointer;
+      background: var(--bg-card); padding: 8px 9px; cursor: pointer;
       display: flex; gap: 8px; align-items: center;
       box-shadow: 0 6px 16px rgba(0,0,0,0.22);
-      transition: transform 0.14s ease;
+      transition: transform 0.14s ease, border-color 0.14s ease;
     }
     .tree-node:hover { transform: translateY(-2px); }
     .tree-node.me { outline: 3px solid var(--gold); }
     .tree-node .txt { min-width: 0; flex: 1; }
     .tree-node b { display: block; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .tree-node span { display: block; font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tree-node .role-badge {
+      display: inline-block; margin-top: 2px; padding: 1px 6px; border-radius: 999px;
+      font-size: 10px; font-weight: 700; background: var(--gold-soft); color: var(--gold);
+      max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
 
     /* ===== PWA & GitHub Sync View ===== */
     .pwa-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; }
@@ -554,6 +583,111 @@
       background: var(--gold-soft); color: var(--gold); border-color: rgba(212, 175, 55, 0.45);
     }
 
+    /* ===== Chế độ học Flashcard & Lặp lại ngắt quãng (SRS) ===== */
+    .kb-mode-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; margin-bottom: 14px;
+    }
+    .kb-due-pill {
+      display: inline-flex; align-items: center; justify-content: center;
+      margin-left: 6px; padding: 1px 7px; border-radius: 999px;
+      font-size: 11px; font-weight: 800;
+      background: var(--rose-soft); color: var(--rose);
+    }
+    .kb-due-pill.zero { background: var(--emerald-soft); color: var(--emerald); }
+    .srs-stats {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px; margin-bottom: 14px;
+    }
+    .srs-stat {
+      background: var(--bg-elev); border: 1px solid var(--border);
+      border-radius: 12px; padding: 11px 13px;
+    }
+    .srs-stat-label { font-size: 11px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+    .srs-stat-val { font-size: 20px; font-weight: 800; margin-top: 3px; }
+    .srs-toolbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 8px; margin-bottom: 14px;
+    }
+    .srs-toolbar select {
+      padding: 7px 11px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border); background: var(--bg-elev); font-size: 13px;
+    }
+    .srs-progress-wrap { margin-bottom: 14px; }
+    .srs-progress-head { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+    .srs-progress-track { height: 6px; border-radius: 999px; background: var(--bg-soft); overflow: hidden; }
+    .srs-progress-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--gold), var(--emerald)); transition: width 0.25s ease; }
+
+    .fc-stage {
+      max-width: 720px; margin: 0 auto;
+    }
+    .fc-card {
+      background: var(--bg-elev);
+      border: 1px solid var(--border-strong);
+      border-radius: 18px;
+      padding: 24px 22px;
+      min-height: 270px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      transition: border-color 0.18s ease, transform 0.14s ease;
+      position: relative;
+    }
+    .fc-card:hover { border-color: var(--gold); }
+    .fc-card.flipped { border-color: var(--emerald); }
+    .fc-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .fc-front-title {
+      font-size: 20px; font-weight: 800; line-height: 1.4; text-align: center;
+      margin: 18px 0;
+    }
+    .fc-tap-hint {
+      text-align: center; font-size: 12px; color: var(--muted);
+      padding: 8px 12px; border-radius: 10px; background: var(--bg-soft);
+    }
+    .fc-answer {
+      border-top: 1px dashed var(--border-strong);
+      padding-top: 16px;
+      animation: fcFade 0.2s ease;
+    }
+    @keyframes fcFade {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fc-answer-text {
+      font-size: 14.5px; line-height: 1.65; color: var(--ink);
+      white-space: pre-line; margin: 0 0 12px;
+    }
+    .fc-rate-row {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px; margin-top: 14px;
+    }
+    .fc-rate-btn {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 3px; padding: 11px 10px; border-radius: 12px; font-weight: 700; font-size: 13px;
+    }
+    .fc-rate-btn small { font-size: 11px; font-weight: 600; opacity: 0.85; }
+    .fc-rate-again { background: var(--rose-soft); color: var(--rose); border-color: rgba(244,63,94,0.35); }
+    .fc-rate-again:hover { background: var(--rose); color: #fff; }
+    .fc-rate-hard { background: var(--amber-soft); color: var(--amber); border-color: rgba(245,158,11,0.35); }
+    .fc-rate-hard:hover { background: var(--amber); color: #090b10; }
+    .fc-rate-good { background: var(--emerald-soft); color: var(--emerald); border-color: rgba(16,185,129,0.35); }
+    .fc-rate-good:hover { background: var(--emerald); color: #090b10; }
+    .fc-done-box {
+      text-align: center; padding: 34px 18px;
+      background: var(--bg-elev); border: 1px solid var(--border);
+      border-radius: 16px;
+    }
+    .fc-done-box h3 { margin: 0 0 8px; font-size: 18px; color: var(--emerald); }
+    .fc-done-box p { margin: 0 0 16px; font-size: 13px; color: var(--muted); }
+    @media (max-width: 720px) {
+      .srs-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .fc-rate-row { grid-template-columns: 1fr; }
+      .fc-front-title { font-size: 17px; }
+    }
+
     /* ===== Responsive cho điện thoại & máy tính bảng ===== */
     @media (max-width: 980px) {
       .bento-grid { grid-template-columns: 1fr; }
@@ -638,7 +772,7 @@
     <div class="tab-group">
       <button class="tab-btn active" data-tab="crm">Trung tâm CRM / Dunbar</button>
       <button class="tab-btn" data-tab="tree">Sơ đồ Gia phả</button>
-      <button class="tab-btn" data-tab="knowledge">📚 Nguyên tắc & Kiến thức</button>
+      <button class="tab-btn" data-tab="knowledge">📚 Nguyên tắc & Kiến thức<span id="tabKbDueBadge" class="kb-due-pill" hidden>0</span></button>
       <button class="tab-btn" data-tab="pwa">☁️ Đồng bộ GitHub & PWA</button>
     </div>
     <button class="sm ghost" id="btnToggleAllPanels">Thu gọn / Mở bảng phụ</button>
@@ -740,11 +874,38 @@
   <section id="view-tree" hidden>
     <div class="panel">
       <div class="panel-head">
-        <h2>🌳 Sơ Đồ Gia Phả & Liên Kết Huyết Thống / Gia Đình</h2>
-        <span style="font-size:12px;color:var(--muted)">Nhấn vào từng thẻ để xem & chỉnh sửa</span>
+        <h2>🌳 Sơ Đồ Gia Phả & Mạng Lưới Mối Quan Hệ</h2>
+        <span id="treeHintText" style="font-size:12px;color:var(--muted)">Nhấn vào từng thẻ để xem & chỉnh sửa</span>
       </div>
       <div class="panel-body">
+        <div class="tree-controls">
+          <div class="tree-selector-group">
+            <select id="treeSelect" title="Chọn sơ đồ gia phả"></select>
+            <button type="button" id="btnTreeNew" class="primary sm">+ Tạo gia phả mới</button>
+            <button type="button" id="btnTreeEditMeta" class="sm ghost" hidden>✏️ Sửa sơ đồ</button>
+            <button type="button" id="btnTreeDelMeta" class="sm danger" hidden>🗑️ Xóa sơ đồ</button>
+          </div>
+          <div class="tree-selector-group">
+            <button type="button" id="btnTreeAddNode" class="emerald-btn sm">+ Thêm người vào sơ đồ</button>
+          </div>
+        </div>
+
+        <div class="tree-subbar">
+          <div class="circle-pills" id="treeCirclePills" style="margin-bottom:0"></div>
+          <label class="chk-row" style="margin:0;font-size:12px;color:var(--muted);cursor:pointer">
+            <input type="checkbox" id="treeIncludeMe" checked> Luôn hiện "Tôi" khi lọc
+          </label>
+        </div>
+
+        <div id="treeDescBar" style="font-size:12.5px;color:var(--muted);margin-bottom:10px" hidden></div>
+
         <div id="treeWrap"><div id="tree"></div></div>
+
+        <div class="tree-legend">
+          <span><i class="legend-line"></i> Cha/Mẹ → Con (hoặc Cấp trên → Cấp dưới)</span>
+          <span><i class="legend-line spouse"></i> Vợ / Chồng / Đồng hành</span>
+          <span><i class="legend-line custom"></i> Liên kết tùy chỉnh</span>
+        </div>
       </div>
     </div>
   </section>
@@ -763,7 +924,15 @@
       </div>
     </div>
 
-    <div class="panel">
+    <div class="kb-mode-bar">
+      <div class="tab-group">
+        <button type="button" class="tab-btn active" id="btnKbModeList">📋 Danh sách kiến thức</button>
+        <button type="button" class="tab-btn" id="btnKbModeFlash">🃏 Học Flashcard (SRS)<span id="btnKbDueCount" class="kb-due-pill">0</span></button>
+      </div>
+      <span style="font-size:12px;color:var(--muted)">Chu kỳ lặp lại ngắt quãng: <b>1 · 3 · 7 · 14 · 30 · 60 · 120 ngày</b></span>
+    </div>
+
+    <div id="kbListView" class="panel">
       <div class="panel-head">
         <h2>📚 Kho Nguyên Tắc, Kiến Thức & Chiêm Nghiệm Cá Nhân</h2>
         <div style="display:flex;gap:6px;flex-wrap:wrap">
@@ -780,11 +949,60 @@
           </select>
           <select id="kbSort">
             <option value="pinned">Ưu tiên đã ghim</option>
+            <option value="due">Cần ôn hôm nay trước</option>
             <option value="newest">Mới cập nhật nhất</option>
             <option value="title">Tiêu đề A → Z</option>
           </select>
         </div>
         <div class="kb-grid" id="kbGrid"></div>
+      </div>
+    </div>
+
+    <!-- CHẾ ĐỘ HỌC FLASHCARD + LẶP LẠI NGẮT QUÃNG 1-3-7-14-30-60-120 NGÀY -->
+    <div id="kbFlashcardView" class="panel" hidden>
+      <div class="panel-head">
+        <h2>🃏 Học Flashcard & Ôn Tập Ngắt Quãng (SRS)</h2>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button type="button" id="btnFcShuffle" class="sm ghost" title="Xáo trộn thứ tự thẻ">🔀 Xáo trộn</button>
+          <button type="button" id="btnFcResetAll" class="sm ghost" title="Đặt lại tiến độ ôn tập về mốc đầu">↺ Đặt lại tiến độ</button>
+        </div>
+      </div>
+      <div class="panel-body">
+        <div class="srs-stats">
+          <div class="srs-stat">
+            <div class="srs-stat-label">Cần ôn hôm nay</div>
+            <div class="srs-stat-val" id="srsDueVal" style="color:var(--rose)">0</div>
+          </div>
+          <div class="srs-stat">
+            <div class="srs-stat-label">Đang học (1–14d)</div>
+            <div class="srs-stat-val" id="srsLearnVal" style="color:var(--amber)">0</div>
+          </div>
+          <div class="srs-stat">
+            <div class="srs-stat-label">Đã thuộc sâu (30–120d)</div>
+            <div class="srs-stat-val" id="srsMasterVal" style="color:var(--emerald)">0</div>
+          </div>
+          <div class="srs-stat">
+            <div class="srs-stat-label">Tổng số thẻ</div>
+            <div class="srs-stat-val" id="srsTotalVal" style="color:var(--gold)">0</div>
+          </div>
+        </div>
+
+        <div class="srs-toolbar">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+            <select id="fcScope" title="Phạm vi thẻ ôn tập">
+              <option value="due">🎯 Thẻ đến hạn ôn hôm nay</option>
+              <option value="all">📚 Tất cả kiến thức (Luyện tập tự do)</option>
+              <option value="pinned">⭐ Chỉ thẻ đã ghim</option>
+              <option value="reflection">✨ Chỉ chiêm nghiệm cá nhân</option>
+            </select>
+            <select id="fcCatFilter" title="Lọc theo chủ đề">
+              <option value="">Mọi chủ đề</option>
+            </select>
+          </div>
+          <span style="font-size:11.5px;color:var(--muted)">Phím tắt: <b>Space</b> lật thẻ · <b>1 / 2 / 3</b> đánh giá</span>
+        </div>
+
+        <div class="fc-stage" id="fcStage"></div>
       </div>
     </div>
   </section>
@@ -1080,6 +1298,113 @@
   </div>
 </dialog>
 
+<!-- MODAL TẠO / CHỈNH SỬA SƠ ĐỒ GIA PHẢ TÙY CHỈNH -->
+<dialog id="treeMetaDlg" class="compact-dlg">
+  <h3 id="treeMetaTitle">🌳 Tạo sơ đồ gia phả mới</h3>
+  <label>Tên sơ đồ / gia phả *
+    <input id="tmName" placeholder="Ví dụ: Gia phả bên nội, Nhóm bạn đại học, Team dự án...">
+  </label>
+
+  <label>Phân loại chính của sơ đồ
+    <select id="tmCategory">
+      <option value="all">🌐 Tổng hợp (Mọi mối quan hệ)</option>
+      <option value="core">💚 Gia đình & Cốt lõi</option>
+      <option value="close">💜 Bạn thân & Đồng môn</option>
+      <option value="mentor">💛 Đối tác & Cố vấn</option>
+      <option value="social">🩶 Xã giao & Mở rộng</option>
+    </select>
+  </label>
+
+  <label>Mô tả ngắn (tùy chọn)
+    <textarea id="tmDesc" rows="2" placeholder="Ghi chú về nhánh gia phả hoặc nhóm mối quan hệ này..."></textarea>
+  </label>
+
+  <div id="tmSeedWrap">
+    <label>Khởi tạo thành viên ban đầu
+      <select id="tmSeed">
+        <option value="empty">Trống (tự thêm từng người theo ý muốn)</option>
+        <option value="core">Sao chép nhóm Gia đình & Cốt lõi từ danh bạ</option>
+        <option value="close">Sao chép nhóm Bạn thân & Đồng môn từ danh bạ</option>
+        <option value="mentor">Sao chép nhóm Đối tác & Cố vấn từ danh bạ</option>
+        <option value="social">Sao chép nhóm Xã giao & Mở rộng từ danh bạ</option>
+        <option value="all">Sao chép toàn bộ danh bạ hiện tại</option>
+      </select>
+    </label>
+  </div>
+
+  <div class="dlg-actions">
+    <button id="btnTmCancel" type="button" class="ghost">Hủy</button>
+    <button id="btnTmSave" type="button" class="primary">Lưu sơ đồ</button>
+  </div>
+</dialog>
+
+<!-- MODAL THÊM / SỬA THÀNH VIÊN TRONG GIA PHẢ TÙY CHỈNH -->
+<dialog id="treeNodeDlg">
+  <h3 id="tnDlgTitle">👤 Thành viên trong gia phả</h3>
+
+  <label>Chọn nhanh từ danh bạ CRM (tùy chọn — có thể bỏ trống để tự nhập)
+    <select id="tnPerson"></select>
+  </label>
+
+  <div class="form-row">
+    <label>Tên hiển thị trong sơ đồ *
+      <input id="tnName" placeholder="Ví dụ: Ông Nguyễn Văn A">
+    </label>
+    <label>Vai trò trong gia phả
+      <input id="tnRole" placeholder="Trưởng họ, Con trưởng, Nhóm trưởng...">
+    </label>
+  </div>
+
+  <div class="form-row">
+    <label>Mối quan hệ theo gia phả
+      <input id="tnRel" list="relList" placeholder="Ông nội, Bố, Mẹ, Bạn thân, Cộng sự...">
+    </label>
+    <label>Phân loại mối quan hệ
+      <select id="tnCircle"></select>
+    </label>
+  </div>
+
+  <div class="form-row">
+    <label>Thế hệ / Tầng hiển thị
+      <select id="tnTier">
+        <option value="">Tự động theo liên kết</option>
+        <option value="0">Tầng 1 (Đời 1 / Cao nhất)</option>
+        <option value="1">Tầng 2 (Đời 2)</option>
+        <option value="2">Tầng 3 (Đời 3)</option>
+        <option value="3">Tầng 4 (Đời 4)</option>
+        <option value="4">Tầng 5 (Đời 5)</option>
+        <option value="5">Tầng 6 (Đời 6)</option>
+      </select>
+    </label>
+    <label>Ghi chú / Năm sinh (tùy chọn)
+      <input id="tnNote" placeholder="vd: 1965 · Nam Định">
+    </label>
+  </div>
+
+  <h4>Liên kết trong sơ đồ này</h4>
+  <div class="form-row">
+    <label>Cha / Mẹ / Cấp trên 1<select id="tnP1"></select></label>
+    <label>Cha / Mẹ / Cấp trên 2<select id="tnP2"></select></label>
+  </div>
+  <div class="form-row">
+    <label>Vợ / Chồng / Đồng hành<select id="tnSpouse"></select></label>
+    <label>Liên kết phụ tới (tùy chọn)<select id="tnLinkTo"></select></label>
+  </div>
+  <label>Nhãn liên kết phụ (hiện trên đường nối, vd: Anh em, Bạn thân, Giới thiệu)
+    <input id="tnLinkLabel" placeholder="Bỏ trống nếu không cần nhãn...">
+  </label>
+
+  <label class="chk-row" style="margin-top:10px">
+    <input id="tnIsMe" type="checkbox"> ⭐ Đánh dấu là Bản thân (Tôi) — viền vàng nổi bật
+  </label>
+
+  <div class="dlg-actions">
+    <button class="danger" id="btnTnDel" type="button">Xóa khỏi sơ đồ</button>
+    <button id="btnTnCancel" type="button" class="ghost">Hủy</button>
+    <button class="primary" id="btnTnSave" type="button">Lưu thành viên</button>
+  </div>
+</dialog>
+
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -1252,14 +1577,26 @@ const DEFAULT_KNOWLEDGE = [
   }
 ];
 
+const SRS_DAYS = [1, 3, 7, 14, 30, 60, 120];
+
 let state = loadState();
 let ui = loadUI();
 let syncCfg = loadSyncCfg();
 let activeCircle = "all";
 let activeTab = "crm";
 let activeKbType = "all";
+let kbMode = "list";
+let fcQueue = [];
+let fcIndex = 0;
+let fcFlipped = false;
+let fcSessionDone = 0;
+let activeTreeId = "crm";
+let activeTreeCircle = "all";
+let treeIncludeMe = true;
 let editingId = null;
 let editingKbId = null;
+let editingTreeMetaId = null;
+let editingTreeNodeId = null;
 let kbHeroIdx = null;
 let pingTargetId = null;
 let pingSelectedType = "Gọi điện";
@@ -1308,6 +1645,7 @@ function normalizePerson(p) {
 }
 
 function normalizeKnowledgeItem(k) {
+  const lvl = Number(k.srsLevel);
   return {
     id: k.id || ("kb_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6)),
     title: String(k.title || "Chưa đặt tiêu đề").trim(),
@@ -1317,12 +1655,46 @@ function normalizeKnowledgeItem(k) {
     source: String(k.source || "").trim(),
     pinned: Boolean(k.pinned),
     isBuiltin: Boolean(k.isBuiltin),
-    updatedAt: k.updatedAt || todayStr()
+    updatedAt: k.updatedAt || todayStr(),
+    srsLevel: (!isNaN(lvl) && lvl >= 0) ? Math.min(lvl, SRS_DAYS.length) : 0,
+    nextReview: k.nextReview || "",
+    lastReviewed: k.lastReviewed || "",
+    reviewCount: Math.max(0, Number(k.reviewCount) || 0)
   };
 }
 
 function defaultKnowledge() {
   return DEFAULT_KNOWLEDGE.map((item) => normalizeKnowledgeItem({ ...item, updatedAt: "2026-01-01" }));
+}
+
+function normalizeTreeNode(n) {
+  return {
+    id: n.id || ("tn_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6)),
+    personId: n.personId || "",
+    name: String(n.name || "Chưa đặt tên").trim(),
+    role: String(n.role || "").trim(),
+    rel: String(n.rel || "").trim(),
+    circle: CIRCLES[n.circle] ? n.circle : "core",
+    tier: (n.tier !== "" && n.tier !== null && n.tier !== undefined && !isNaN(Number(n.tier))) ? Number(n.tier) : "",
+    p1: n.p1 || "",
+    p2: n.p2 || "",
+    spouse: n.spouse || "",
+    linkTo: n.linkTo || "",
+    linkLabel: String(n.linkLabel || "").trim(),
+    note: String(n.note || "").trim(),
+    isMe: Boolean(n.isMe)
+  };
+}
+
+function normalizeTree(t) {
+  return {
+    id: t.id || ("tr_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6)),
+    name: String(t.name || "Sơ đồ chưa đặt tên").trim(),
+    category: (t.category === "all" || CIRCLES[t.category]) ? t.category : "all",
+    desc: String(t.desc || "").trim(),
+    updatedAt: t.updatedAt || todayStr(),
+    nodes: Array.isArray(t.nodes) ? t.nodes.map(normalizeTreeNode) : []
+  };
 }
 
 function defaultState() {
@@ -1335,7 +1707,8 @@ function defaultState() {
       normalizePerson({ id: "demo1", name: "Gia đình (Mẫu)", rel: "Bố / Mẹ", circle: "core", status: "close", hobbies: "Gọi điện cuối tuần", note: "Thường gọi về nhà mỗi cuối tuần.", log: [{ date: today, type: "Gọi điện", text: "Hỏi thăm sức khỏe cuối tuần" }] })
     ],
     journal: [],
-    knowledge: defaultKnowledge()
+    knowledge: defaultKnowledge(),
+    trees: []
   };
 }
 
@@ -1350,7 +1723,8 @@ function loadState() {
           isDefault: Boolean(parsed.isDefault),
           people: parsed.people.map(normalizePerson),
           journal: Array.isArray(parsed.journal) ? parsed.journal : [],
-          knowledge: Array.isArray(parsed.knowledge) ? parsed.knowledge.map(normalizeKnowledgeItem) : defaultKnowledge()
+          knowledge: Array.isArray(parsed.knowledge) ? parsed.knowledge.map(normalizeKnowledgeItem) : defaultKnowledge(),
+          trees: Array.isArray(parsed.trees) ? parsed.trees.map(normalizeTree) : []
         };
       }
     }
@@ -1362,7 +1736,8 @@ function loadState() {
           updatedAt: new Date().toISOString(),
           people: legacy.people.map(normalizePerson),
           journal: [],
-          knowledge: defaultKnowledge()
+          knowledge: defaultKnowledge(),
+          trees: []
         };
       }
     }
@@ -1429,6 +1804,28 @@ function saveSyncCfg() {
 function todayStr() {
   const d = new Date();
   return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+function addDaysStr(baseStr, days) {
+  const p = parseD(baseStr) || parseD(todayStr());
+  const d = new Date(p.y, p.m - 1, p.d + Number(days || 0));
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+function isKbDue(k) {
+  if (!k.nextReview) return true;
+  return k.nextReview <= todayStr();
+}
+function kbSrsBadge(k) {
+  const lvl = Number(k.srsLevel) || 0;
+  if (isKbDue(k)) {
+    const stageTxt = lvl > 0 ? `Mốc ${SRS_DAYS[lvl - 1]}d` : "Mới";
+    return `<span class="tag" style="color:var(--rose);border-color:rgba(244,63,94,0.35)">🔔 Cần ôn (${stageTxt})</span>`;
+  }
+  const p = parseD(k.nextReview);
+  const now = new Date();
+  const t0 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const left = p ? Math.max(1, Math.round((new Date(p.y, p.m - 1, p.d) - t0) / 86400000)) : 1;
+  const stageTxt = lvl > 0 ? `Mốc ${SRS_DAYS[lvl - 1]}d` : "Đã học";
+  return `<span class="tag" style="color:var(--emerald)">✅ ${stageTxt} · ôn sau ${left}d</span>`;
 }
 function parseD(s) {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || "");
@@ -1854,30 +2251,126 @@ function savePingInteraction() {
   showToast(`⚡ Đã lưu buổi ${pingSelectedType.toLowerCase()} với ${p.name}`);
 }
 
-/* ===== SƠ ĐỒ GIA PHẢ (INTERACTIVE TREE) ===== */
-const TW = 166, TH = 88, GX = 32, GY = 68;
+/* ===== SƠ ĐỒ GIA PHẢ & MẠNG LƯỚI TÙY CHỈNH (INTERACTIVE TREE) ===== */
+const TW = 178, TH = 94, GX = 34, GY = 74;
+
+function getTreesList() {
+  if (!Array.isArray(state.trees)) state.trees = [];
+  return state.trees;
+}
+
+function getActiveCustomTree() {
+  if (activeTreeId === "crm") return null;
+  return getTreesList().find((t) => t.id === activeTreeId) || null;
+}
+
+function renderTreeToolbar(allNodes, customTree) {
+  const trees = getTreesList();
+  if (activeTreeId !== "crm" && !customTree) activeTreeId = "crm";
+
+  const sel = $("treeSelect");
+  if (sel) {
+    sel.innerHTML = `<option value="crm">🌐 Sơ đồ Danh bạ (Mặc định)</option>` +
+      trees.map((t) => {
+        const catTxt = t.category !== "all" && CIRCLES[t.category] ? ` · ${CIRCLES[t.category].short}` : "";
+        return `<option value="${esc(t.id)}">🌳 ${esc(t.name)}${catTxt} (${t.nodes.length})</option>`;
+      }).join("");
+    sel.value = activeTreeId;
+  }
+
+  const isCustom = Boolean(customTree);
+  $("btnTreeEditMeta").hidden = !isCustom;
+  $("btnTreeDelMeta").hidden = !isCustom;
+  $("btnTreeAddNode").textContent = isCustom ? "+ Thêm thành viên vào sơ đồ" : "+ Thêm người vào danh bạ";
+  $("treeHintText").textContent = isCustom
+    ? "Sơ đồ tùy chỉnh · Nhấn từng thẻ để sửa tên, vai trò & mối quan hệ"
+    : "Sơ đồ từ Danh bạ CRM · Nhấn từng thẻ để xem & chỉnh sửa hồ sơ";
+
+  const descBar = $("treeDescBar");
+  if (isCustom && customTree.desc) {
+    descBar.textContent = "📝 " + customTree.desc;
+    descBar.hidden = false;
+  } else {
+    descBar.hidden = true;
+  }
+
+  // Render filter pills theo nhóm mối quan hệ (Tất cả / Gia đình / Bạn thân / Cố vấn / Xã giao)
+  const counts = { all: allNodes.length, core: 0, close: 0, mentor: 0, social: 0 };
+  allNodes.forEach((n) => {
+    const k = CIRCLES[n.circle] ? n.circle : "social";
+    counts[k] = (counts[k] || 0) + 1;
+  });
+
+  let pillsHtml = `<button type="button" class="circle-pill ${activeTreeCircle === "all" ? "active" : ""}" data-tcircle="all">Tất cả (${counts.all})</button>`;
+  Object.entries(CIRCLES).forEach(([k, c]) => {
+    pillsHtml += `<button type="button" class="circle-pill ${activeTreeCircle === k ? "active" : ""}" data-tcircle="${k}">
+      <span class="circle-dot" style="background:${c.color}"></span>${c.label} (${counts[k] || 0})
+    </button>`;
+  });
+  $("treeCirclePills").innerHTML = pillsHtml;
+  $("treeCirclePills").querySelectorAll("[data-tcircle]").forEach((btn) => {
+    btn.onclick = () => { activeTreeCircle = btn.dataset.tcircle; renderTree(); };
+  });
+  if ($("treeIncludeMe")) $("treeIncludeMe").checked = treeIncludeMe;
+}
+
 function renderTree() {
-  const ppl = state.people;
+  const customTree = getActiveCustomTree();
+  const isCustom = Boolean(customTree);
+  const allNodes = isCustom
+    ? customTree.nodes.map((n) => {
+        const linked = n.personId ? byId(n.personId) : null;
+        return { ...n, photo: linked ? linked.photo : "", birth: linked ? linked.birth : "" };
+      })
+    : state.people;
+
+  renderTreeToolbar(allNodes, customTree);
+
+  let ppl = allNodes.slice();
+  if (activeTreeCircle !== "all") {
+    ppl = allNodes.filter((p) => p.circle === activeTreeCircle || (treeIncludeMe && p.isMe));
+  }
+
+  const t = $("tree");
+  if (!ppl.length) {
+    t.style.width = "100%";
+    t.style.height = "auto";
+    t.innerHTML = `<div class="empty" style="padding:48px 16px">
+      ${isCustom
+        ? `Sơ đồ <b>${esc(customTree.name)}</b> chưa có thành viên nào trong bộ lọc này.<br><br>Nhấn <b>+ Thêm thành viên vào sơ đồ</b> để bắt đầu xây dựng gia phả theo ý bạn.`
+        : `Chưa có người nào thuộc nhóm mối quan hệ này trong sơ đồ.`}
+    </div>`;
+    return;
+  }
+
+  const nodeIds = new Set(ppl.map((p) => p.id));
   const gen = {};
-  ppl.forEach((p) => { gen[p.id] = 0; });
+  ppl.forEach((p) => {
+    gen[p.id] = (p.tier !== "" && p.tier !== null && p.tier !== undefined && !isNaN(Number(p.tier))) ? Number(p.tier) : 0;
+  });
+
   for (let i = 0; i < 60; i++) {
     let changed = false;
     ppl.forEach((p) => {
+      const hasManualTier = p.tier !== "" && p.tier !== null && p.tier !== undefined && !isNaN(Number(p.tier));
+      if (hasManualTier) return;
       let g = gen[p.id];
-      [p.p1, p.p2].forEach((pid) => { if (pid && gen[pid] !== undefined && gen[pid] + 1 > g) g = gen[pid] + 1; });
-      if (p.spouse && gen[p.spouse] !== undefined && gen[p.spouse] > g) g = gen[p.spouse];
+      [p.p1, p.p2].forEach((pid) => { if (pid && nodeIds.has(pid) && gen[pid] + 1 > g) g = gen[pid] + 1; });
+      if (p.spouse && nodeIds.has(p.spouse) && gen[p.spouse] > g) g = gen[p.spouse];
       if (g !== gen[p.id]) { gen[p.id] = g; changed = true; }
     });
     if (!changed) break;
   }
+
   const maxG = Math.max(0, ...Object.values(gen));
   const rows = [];
   for (let g = 0; g <= maxG; g++) rows.push(ppl.filter((p) => gen[p.id] === g));
-  const maxCount = Math.max(...rows.map((r) => r.length), 1);
+  const nonEmptyRows = rows.filter((r) => r.length > 0);
+  const maxCount = Math.max(...nonEmptyRows.map((r) => r.length), 1);
   const totalW = maxCount * (TW + GX);
   const pos = {};
 
-  rows.forEach((row, g) => {
+  nonEmptyRows.forEach((row, rowIdx) => {
     const key = (p) => {
       const xs = [p.p1, p.p2].filter((id) => id && pos[id]).map((id) => pos[id].x);
       return xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 1e9;
@@ -1893,12 +2386,13 @@ function renderTree() {
     });
     const rowW = ordered.length * (TW + GX) - GX;
     const off = Math.max(0, (totalW - GX - rowW) / 2);
-    ordered.forEach((p, i) => { pos[p.id] = { x: off + i * (TW + GX), y: g * (TH + GY) }; });
+    ordered.forEach((p, i) => { pos[p.id] = { x: off + i * (TW + GX), y: rowIdx * (TH + GY) }; });
   });
 
-  const tw = Math.max(totalW, 300), th = (maxG + 1) * (TH + GY) - GY + 20;
+  const tw = Math.max(totalW, 320), th = nonEmptyRows.length * (TH + GY) - GY + 24;
   let svg = `<svg width="${tw}" height="${th}">`;
   ppl.forEach((p) => {
+    // Đường Cha/Mẹ -> Con (Cấp trên -> Cấp dưới)
     [p.p1, p.p2].forEach((pid) => {
       if (pid && pos[pid] && pos[p.id]) {
         const a = pos[pid], b = pos[p.id];
@@ -1906,35 +2400,260 @@ function renderTree() {
         svg += `<path d="M${x1},${y1} C${x1},${y1 + GY / 2} ${x2},${y2 - GY / 2} ${x2},${y2}" fill="none" stroke="var(--border-strong)" stroke-width="2"/>`;
       }
     });
+    // Đường Vợ/Chồng / Đồng hành
     if (p.spouse && pos[p.spouse] && p.id < p.spouse) {
       const a = pos[p.id], b = pos[p.spouse];
       if (a.y === b.y) {
         const l = a.x < b.x ? a : b, r = a.x < b.x ? b : a;
         svg += `<line x1="${l.x + TW}" y1="${l.y + TH / 2}" x2="${r.x}" y2="${r.y + TH / 2}" stroke="var(--gold)" stroke-width="2" stroke-dasharray="5,4"/>`;
+      } else {
+        const x1 = a.x + TW / 2, y1 = a.y + TH / 2, x2 = b.x + TW / 2, y2 = b.y + TH / 2;
+        svg += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--gold)" stroke-width="2" stroke-dasharray="5,4"/>`;
+      }
+    }
+    // Đường liên kết tùy chỉnh (cho sơ đồ tùy chỉnh)
+    if (p.linkTo && pos[p.linkTo] && pos[p.id]) {
+      const a = pos[p.id], b = pos[p.linkTo];
+      const x1 = a.x + TW / 2, y1 = a.y + TH / 2;
+      const x2 = b.x + TW / 2, y2 = b.y + TH / 2;
+      const mx = (x1 + x2) / 2;
+      const my = (y1 + y2) / 2 - (a.y === b.y ? 36 : 0);
+      svg += `<path d="M${x1},${y1} Q${mx},${my} ${x2},${y2}" fill="none" stroke="var(--indigo)" stroke-width="2" stroke-dasharray="3,4" opacity="0.85"/>`;
+      if (p.linkLabel) {
+        const lx = (x1 + 2 * mx + x2) / 4;
+        const ly = (y1 + 2 * my + y2) / 4;
+        svg += `<g transform="translate(${lx},${ly})">
+          <rect x="-42" y="-10" width="84" height="19" rx="9" fill="var(--bg-card)" stroke="var(--indigo)" stroke-width="1"/>
+          <text x="0" y="3" text-anchor="middle" fill="var(--indigo)" font-size="10" font-weight="700">${esc(p.linkLabel.slice(0, 14))}</text>
+        </g>`;
       }
     }
   });
   svg += `</svg>`;
 
-  const nodes = ppl.map((p) => {
+  const nodesHtml = ppl.map((p) => {
     const c = CIRCLES[p.circle] || CIRCLES.social;
     const q = pos[p.id];
-    const yr = parseD(p.birth) ? " · " + parseD(p.birth).y : "";
-    return `<div class="tree-node ${p.isMe ? "me" : ""}" data-id="${p.id}" style="left:${q.x}px;top:${q.y}px;border-color:${c.color}">
+    const yr = !isCustom && parseD(p.birth) ? " · " + parseD(p.birth).y : "";
+    const subInfo = isCustom ? (p.note ? " · " + p.note : "") : yr;
+    const roleHtml = p.role ? `<span class="role-badge">${esc(p.role)}</span>` : "";
+    return `<div class="tree-node ${p.isMe ? "me" : ""}" data-id="${esc(p.id)}" style="left:${q.x}px;top:${q.y}px;border-color:${c.color}">
       ${avatarHTML(p, "s")}
       <div class="txt">
         <b>${esc(p.name)}</b>
-        <span>${esc(p.rel || c.short)}${yr}</span>
+        ${roleHtml}
+        <span>${esc(p.rel || c.short)}${esc(subInfo)}</span>
         <span style="color:${c.color}">● ${c.short}</span>
       </div>
     </div>`;
   }).join("");
 
-  const t = $("tree");
   t.style.width = tw + "px";
   t.style.height = th + "px";
-  t.innerHTML = svg + nodes;
-  t.querySelectorAll(".tree-node").forEach((el) => { el.onclick = () => openDlg(el.dataset.id); });
+  t.innerHTML = svg + nodesHtml;
+  t.querySelectorAll(".tree-node").forEach((el) => {
+    el.onclick = () => {
+      if (isCustom) openTreeNodeDlg(el.dataset.id);
+      else openDlg(el.dataset.id);
+    };
+  });
+}
+
+/* ===== QUẢN LÝ SƠ ĐỒ GIA PHẢ TÙY CHỈNH (CRUD) ===== */
+function openTreeMetaDlg(treeId) {
+  editingTreeMetaId = treeId || null;
+  const existing = treeId ? getTreesList().find((t) => t.id === treeId) : null;
+  $("treeMetaTitle").textContent = existing ? "✏️ Chỉnh sửa thông tin sơ đồ" : "🌳 Tạo sơ đồ gia phả mới";
+  $("tmName").value = existing ? existing.name : "";
+  $("tmCategory").value = existing ? existing.category : (activeTreeCircle !== "all" ? activeTreeCircle : "core");
+  $("tmDesc").value = existing ? existing.desc : "";
+  $("tmSeedWrap").hidden = Boolean(existing);
+  if (!existing) $("tmSeed").value = "empty";
+  $("treeMetaDlg").showModal();
+  setTimeout(() => $("tmName").focus(), 40);
+}
+
+function saveTreeMeta() {
+  const name = $("tmName").value.trim();
+  if (!name) { $("tmName").focus(); showToast("Vui lòng nhập tên sơ đồ!"); return; }
+  const category = $("tmCategory").value;
+  const desc = $("tmDesc").value.trim();
+  const trees = getTreesList();
+
+  if (editingTreeMetaId) {
+    const tr = trees.find((t) => t.id === editingTreeMetaId);
+    if (tr) {
+      tr.name = name;
+      tr.category = category;
+      tr.desc = desc;
+      tr.updatedAt = todayStr();
+    }
+    showToast(`Đã cập nhật sơ đồ "${name}"`);
+  } else {
+    const seed = $("tmSeed").value;
+    let initialNodes = [];
+    if (seed !== "empty") {
+      const src = seed === "all"
+        ? state.people
+        : state.people.filter((p) => p.circle === seed || p.isMe);
+      const idMap = new Map();
+      src.forEach((p) => idMap.set(p.id, "tn_" + p.id));
+      initialNodes = src.map((p) => normalizeTreeNode({
+        id: idMap.get(p.id),
+        personId: p.id,
+        name: p.name,
+        role: p.isMe ? "Bản thân" : "",
+        rel: p.rel || "",
+        circle: p.circle,
+        p1: p.p1 && idMap.has(p.p1) ? idMap.get(p.p1) : "",
+        p2: p.p2 && idMap.has(p.p2) ? idMap.get(p.p2) : "",
+        spouse: p.spouse && idMap.has(p.spouse) ? idMap.get(p.spouse) : "",
+        note: parseD(p.birth) ? String(parseD(p.birth).y) : (p.place || ""),
+        isMe: Boolean(p.isMe)
+      }));
+    }
+    const created = normalizeTree({ name, category, desc, nodes: initialNodes, updatedAt: todayStr() });
+    trees.push(created);
+    activeTreeId = created.id;
+    activeTreeCircle = "all";
+    showToast(`🌳 Đã tạo sơ đồ "${name}" (${initialNodes.length} thành viên)`);
+  }
+
+  saveState();
+  $("treeMetaDlg").close();
+  renderTree();
+}
+
+function deleteCustomTree() {
+  const tr = getActiveCustomTree();
+  if (!tr) return;
+  if (!confirm(`Xóa toàn bộ sơ đồ "${tr.name}" (${tr.nodes.length} thành viên)? Danh bạ CRM gốc không bị ảnh hưởng.`)) return;
+  state.trees = getTreesList().filter((t) => t.id !== tr.id);
+  activeTreeId = "crm";
+  saveState();
+  renderTree();
+  showToast(`Đã xóa sơ đồ "${tr.name}"`);
+}
+
+function fillTreeNodeSelect(sel, nodes, excludeId, value) {
+  sel.innerHTML = `<option value="">— Không chọn —</option>` +
+    nodes.filter((n) => n.id !== excludeId)
+      .map((n) => `<option value="${esc(n.id)}">${esc(n.name)}${n.role ? " (" + esc(n.role) + ")" : ""}</option>`).join("");
+  sel.value = value || "";
+}
+
+function openTreeNodeDlg(nodeId) {
+  const tr = getActiveCustomTree();
+  if (!tr) return;
+  editingTreeNodeId = nodeId || null;
+  const node = nodeId
+    ? tr.nodes.find((n) => n.id === nodeId)
+    : normalizeTreeNode({
+        name: "",
+        circle: activeTreeCircle !== "all" ? activeTreeCircle : (tr.category !== "all" ? tr.category : "core")
+      });
+  if (!node) return;
+
+  $("tnDlgTitle").textContent = nodeId ? `✏️ Sửa thành viên: ${node.name}` : "➕ Thêm thành viên vào sơ đồ";
+  $("tnPerson").innerHTML = `<option value="">— Nhập tự do (không gắn danh bạ) —</option>` +
+    state.people.map((p) => `<option value="${esc(p.id)}">${esc(p.name)}${p.rel ? " · " + esc(p.rel) : ""}</option>`).join("");
+  $("tnPerson").value = node.personId || "";
+
+  $("tnCircle").innerHTML = Object.entries(CIRCLES)
+    .map(([k, c]) => `<option value="${k}">${c.label}</option>`).join("");
+
+  $("tnName").value = node.name || "";
+  $("tnRole").value = node.role || "";
+  $("tnRel").value = node.rel || "";
+  $("tnCircle").value = CIRCLES[node.circle] ? node.circle : "core";
+  $("tnTier").value = (node.tier !== "" && node.tier !== null && node.tier !== undefined) ? String(node.tier) : "";
+  $("tnNote").value = node.note || "";
+  $("tnLinkLabel").value = node.linkLabel || "";
+  $("tnIsMe").checked = Boolean(node.isMe);
+
+  fillTreeNodeSelect($("tnP1"), tr.nodes, nodeId, node.p1);
+  fillTreeNodeSelect($("tnP2"), tr.nodes, nodeId, node.p2);
+  fillTreeNodeSelect($("tnSpouse"), tr.nodes, nodeId, node.spouse);
+  fillTreeNodeSelect($("tnLinkTo"), tr.nodes, nodeId, node.linkTo);
+
+  $("btnTnDel").style.display = nodeId ? "" : "none";
+  $("treeNodeDlg").showModal();
+  setTimeout(() => $("tnName").focus(), 40);
+}
+
+function saveTreeNode() {
+  const tr = getActiveCustomTree();
+  if (!tr) return;
+  const name = $("tnName").value.trim();
+  if (!name) { $("tnName").focus(); showToast("Vui lòng nhập tên thành viên!"); return; }
+
+  const tierRaw = $("tnTier").value;
+  const data = {
+    personId: $("tnPerson").value,
+    name,
+    role: $("tnRole").value.trim(),
+    rel: $("tnRel").value.trim(),
+    circle: $("tnCircle").value,
+    tier: tierRaw === "" ? "" : Number(tierRaw),
+    p1: $("tnP1").value,
+    p2: $("tnP2").value,
+    spouse: $("tnSpouse").value,
+    linkTo: $("tnLinkTo").value,
+    linkLabel: $("tnLinkLabel").value.trim(),
+    note: $("tnNote").value.trim(),
+    isMe: $("tnIsMe").checked
+  };
+
+  let node;
+  if (editingTreeNodeId) {
+    node = tr.nodes.find((n) => n.id === editingTreeNodeId);
+    const oldSpouse = node.spouse;
+    Object.assign(node, data);
+    if (oldSpouse && oldSpouse !== node.spouse) {
+      const o = tr.nodes.find((x) => x.id === oldSpouse);
+      if (o && o.spouse === node.id) o.spouse = "";
+    }
+  } else {
+    node = normalizeTreeNode(data);
+    tr.nodes.push(node);
+  }
+
+  if (node.spouse) {
+    const sp = tr.nodes.find((x) => x.id === node.spouse);
+    if (sp) {
+      if (sp.spouse && sp.spouse !== node.id) {
+        const prev = tr.nodes.find((x) => x.id === sp.spouse);
+        if (prev && prev.spouse === sp.id) prev.spouse = "";
+      }
+      sp.spouse = node.id;
+    }
+  }
+
+  tr.updatedAt = todayStr();
+  saveState();
+  $("treeNodeDlg").close();
+  renderTree();
+  showToast(`Đã lưu "${node.name}" vào sơ đồ ${tr.name}`);
+}
+
+function deleteTreeNode() {
+  const tr = getActiveCustomTree();
+  if (!tr || !editingTreeNodeId) return;
+  const node = tr.nodes.find((n) => n.id === editingTreeNodeId);
+  if (!node) return;
+  if (!confirm(`Xóa "${node.name}" khỏi sơ đồ "${tr.name}"?`)) return;
+  tr.nodes = tr.nodes.filter((n) => n.id !== node.id);
+  tr.nodes.forEach((n) => {
+    if (n.p1 === node.id) n.p1 = "";
+    if (n.p2 === node.id) n.p2 = "";
+    if (n.spouse === node.id) n.spouse = "";
+    if (n.linkTo === node.id) n.linkTo = "";
+  });
+  tr.updatedAt = todayStr();
+  saveState();
+  $("treeNodeDlg").close();
+  renderTree();
+  showToast(`Đã xóa "${node.name}" khỏi sơ đồ`);
 }
 
 function renderAll() {
@@ -2034,11 +2753,22 @@ function renderKnowledge() {
 
   if (sortBy === "pinned") {
     arr.sort((a, b) => Number(b.pinned) - Number(a.pinned) || (b.updatedAt || "").localeCompare(a.updatedAt || "") || a.title.localeCompare(b.title, "vi"));
+  } else if (sortBy === "due") {
+    arr.sort((a, b) => Number(isKbDue(b)) - Number(isKbDue(a)) || (a.nextReview || "").localeCompare(b.nextReview || "") || a.title.localeCompare(b.title, "vi"));
   } else if (sortBy === "newest") {
     arr.sort((a, b) => (b.updatedAt || "").localeCompare(a.updatedAt || "") || a.title.localeCompare(b.title, "vi"));
   } else if (sortBy === "title") {
     arr.sort((a, b) => a.title.localeCompare(b.title, "vi"));
   }
+
+  updateKbDueBadges();
+  if ($("fcCatFilter")) {
+    const prevFcCat = $("fcCatFilter").value;
+    $("fcCatFilter").innerHTML = `<option value="">Mọi chủ đề</option>` +
+      cats.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
+    $("fcCatFilter").value = cats.includes(prevFcCat) ? prevFcCat : "";
+  }
+  if (kbMode === "flashcard") renderFlashcardView();
 
   if (!arr.length) {
     $("kbGrid").innerHTML = `<div class="empty" style="grid-column:1/-1">Không tìm thấy mục kiến thức nào phù hợp. Nhấn <b>+ Thêm mới</b> để ghi lại kiến thức hoặc chiêm nghiệm của riêng bạn.</div>`;
@@ -2057,11 +2787,12 @@ function renderKnowledge() {
           <span class="tag" style="color:${t.color}">${t.short}</span>
           ${k.category ? `<span class="tag">${esc(k.category)}</span>` : ""}
           ${k.isBuiltin ? `<span class="tag">Cơ bản</span>` : `<span class="tag" style="color:var(--emerald)">Của tôi</span>`}
+          ${kbSrsBadge(k)}
         </div>
         <div class="kb-card-body">${esc(k.content)}</div>
         ${k.source ? `<div class="kb-card-source">📌 ${esc(k.source)}</div>` : ""}
         <div class="kb-card-foot">
-          <span class="kb-card-meta">Cập nhật: ${fmtD(k.updatedAt) || "—"}</span>
+          <span class="kb-card-meta">Cập nhật: ${fmtD(k.updatedAt) || "—"}${k.reviewCount ? " · Đã ôn " + k.reviewCount + " lần" : ""}</span>
           <div class="kb-card-actions">
             <button type="button" class="sm ghost" data-kbedit="${esc(k.id)}">✏️ Sửa</button>
             <button type="button" class="sm danger" data-kbdel="${esc(k.id)}" title="Xóa mục này">✕</button>
@@ -2079,6 +2810,242 @@ function renderKnowledge() {
   $("kbGrid").querySelectorAll("[data-kbdel]").forEach((btn) => {
     btn.onclick = () => deleteKbItem(btn.dataset.kbdel);
   });
+}
+
+/* ===== CHẾ ĐỘ HỌC FLASHCARD & LẶP LẠI NGẮT QUÃNG (1-3-7-14-30-60-120 NGÀY) ===== */
+function updateKbDueBadges() {
+  const list = getKnowledgeList();
+  const due = list.filter(isKbDue).length;
+  const tabBadge = $("tabKbDueBadge");
+  if (tabBadge) {
+    tabBadge.textContent = String(due);
+    tabBadge.hidden = due === 0;
+  }
+  const btnBadge = $("btnKbDueCount");
+  if (btnBadge) {
+    btnBadge.textContent = String(due);
+    btnBadge.classList.toggle("zero", due === 0);
+  }
+}
+
+function setKbMode(mode) {
+  kbMode = mode === "flashcard" ? "flashcard" : "list";
+  $("btnKbModeList").classList.toggle("active", kbMode === "list");
+  $("btnKbModeFlash").classList.toggle("active", kbMode === "flashcard");
+  $("kbListView").hidden = kbMode !== "list";
+  $("kbFlashcardView").hidden = kbMode !== "flashcard";
+  if (kbMode === "flashcard") {
+    buildFcQueue(false);
+    renderFlashcardView();
+  }
+}
+
+function buildFcQueue(shuffle = false) {
+  const list = getKnowledgeList();
+  const scope = $("fcScope")?.value || "due";
+  const cat = $("fcCatFilter")?.value || "";
+
+  let arr = list.slice();
+  if (scope === "due") arr = arr.filter(isKbDue);
+  else if (scope === "pinned") arr = arr.filter((k) => k.pinned);
+  else if (scope === "reflection") arr = arr.filter((k) => k.type === "reflection");
+  if (cat) arr = arr.filter((k) => k.category === cat);
+
+  if (shuffle) {
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+  } else {
+    arr.sort((a, b) => Number(isKbDue(b)) - Number(isKbDue(a)) || (a.srsLevel || 0) - (b.srsLevel || 0) || (a.nextReview || "").localeCompare(b.nextReview || ""));
+  }
+
+  fcQueue = arr.map((k) => k.id);
+  fcIndex = 0;
+  fcFlipped = false;
+  fcSessionDone = 0;
+}
+
+function getNextSrsPreview(k) {
+  const cur = Number(k.srsLevel) || 0;
+  const againDays = SRS_DAYS[0]; // 1 ngày
+  const hardDays = SRS_DAYS[Math.max(0, Math.min(cur - 1, SRS_DAYS.length - 1))];
+  const goodLevel = Math.min(cur + 1, SRS_DAYS.length);
+  const goodDays = SRS_DAYS[goodLevel - 1];
+  return { againDays, hardDays, goodDays, goodLevel };
+}
+
+function renderFlashcardView() {
+  const list = getKnowledgeList();
+  const dueCount = list.filter(isKbDue).length;
+  const learnCount = list.filter((k) => !isKbDue(k) && (k.srsLevel || 0) >= 1 && (k.srsLevel || 0) <= 4).length;
+  const masterCount = list.filter((k) => (k.srsLevel || 0) >= 5).length;
+
+  $("srsDueVal").textContent = dueCount;
+  $("srsLearnVal").textContent = learnCount;
+  $("srsMasterVal").textContent = masterCount;
+  $("srsTotalVal").textContent = list.length;
+  updateKbDueBadges();
+
+  const stage = $("fcStage");
+  if (!stage) return;
+
+  // Dọn các ID không còn tồn tại
+  const mapById = new Map(list.map((k) => [k.id, k]));
+  fcQueue = fcQueue.filter((id) => mapById.has(id));
+
+  if (!fcQueue.length || fcIndex >= fcQueue.length) {
+    const upcoming = list
+      .filter((k) => k.nextReview && k.nextReview > todayStr())
+      .sort((a, b) => a.nextReview.localeCompare(b.nextReview))[0];
+    const nextHint = upcoming
+      ? `Lần ôn gần nhất tiếp theo: <b>${fmtD(upcoming.nextReview)}</b> (${esc(upcoming.title)}).`
+      : "Bạn có thể chuyển phạm vi sang <b>Tất cả kiến thức</b> để luyện tập tự do bất cứ lúc nào.";
+    stage.innerHTML = `
+      <div class="fc-done-box">
+        <h3>🎉 ${fcSessionDone > 0 ? `Hoàn thành phiên ôn (${fcSessionDone} thẻ)!` : "Không có thẻ nào đến hạn hôm nay!"}</h3>
+        <p>${nextHint}</p>
+        <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+          <button type="button" id="btnFcPracticeAll" class="primary sm">📚 Ôn luyện tự do tất cả thẻ</button>
+          <button type="button" id="btnFcReloadDue" class="sm ghost">🔄 Kiểm tra lại thẻ đến hạn</button>
+        </div>
+      </div>`;
+    $("btnFcPracticeAll").onclick = () => {
+      $("fcScope").value = "all";
+      buildFcQueue(true);
+      renderFlashcardView();
+    };
+    $("btnFcReloadDue").onclick = () => {
+      $("fcScope").value = "due";
+      buildFcQueue(false);
+      renderFlashcardView();
+    };
+    return;
+  }
+
+  const item = mapById.get(fcQueue[fcIndex]);
+  const t = KB_TYPES[item.type] || KB_TYPES.principle;
+  const total = fcQueue.length;
+  const pct = Math.round((fcIndex / total) * 100);
+  const curStage = item.srsLevel > 0 ? `Mốc ${SRS_DAYS[item.srsLevel - 1]} ngày` : "Thẻ mới";
+  const prev = getNextSrsPreview(item);
+
+  stage.innerHTML = `
+    <div class="srs-progress-wrap">
+      <div class="srs-progress-head">
+        <span>Thẻ <b>${fcIndex + 1} / ${total}</b> · Đã xong phiên này: ${fcSessionDone}</span>
+        <span>${curStage}${item.reviewCount ? " · Đã ôn " + item.reviewCount + " lần" : ""}</span>
+      </div>
+      <div class="srs-progress-track">
+        <div class="srs-progress-fill" style="width:${pct}%"></div>
+      </div>
+    </div>
+
+    <div class="fc-card ${fcFlipped ? "flipped" : ""}" id="fcCard">
+      <div class="fc-top">
+        <div class="tag-row">
+          <span class="tag" style="color:${t.color}">${t.short}</span>
+          ${item.category ? `<span class="tag">${esc(item.category)}</span>` : ""}
+          <span class="tag" style="color:var(--gold)">${curStage}</span>
+        </div>
+        <button type="button" class="sm ghost" id="btnFcEditCard" title="Sửa thẻ này">✏️ Sửa</button>
+      </div>
+
+      <div class="fc-front-title">${esc(item.title)}</div>
+
+      ${fcFlipped ? `
+        <div class="fc-answer">
+          <p class="fc-answer-text">${esc(item.content)}</p>
+          ${item.source ? `<div class="kb-card-source">📌 ${esc(item.source)}</div>` : ""}
+        </div>
+      ` : `
+        <div class="fc-tap-hint">👆 Chạm vào thẻ (hoặc nhấn phím <b>Space</b>) để lật xem nội dung & tự kiểm tra</div>
+      `}
+    </div>
+
+    ${fcFlipped ? `
+      <div class="fc-rate-row">
+        <button type="button" class="fc-rate-btn fc-rate-again" data-rate="again">
+          🔴 Chưa nhớ (1)
+          <small>Lặp lại: +${prev.againDays} ngày (về mốc 1)</small>
+        </button>
+        <button type="button" class="fc-rate-btn fc-rate-hard" data-rate="hard">
+          🟡 Hơi nhớ (2)
+          <small>Giữ mốc: +${prev.hardDays} ngày</small>
+        </button>
+        <button type="button" class="fc-rate-btn fc-rate-good" data-rate="good">
+          🟢 Đã nhớ (3)
+          <small>Lên mốc ${prev.goodLevel}: +${prev.goodDays} ngày</small>
+        </button>
+      </div>
+    ` : ""}`;
+
+  $("fcCard").onclick = () => {
+    fcFlipped = !fcFlipped;
+    renderFlashcardView();
+  };
+  $("btnFcEditCard").onclick = (e) => {
+    e.stopPropagation();
+    openKbDlg(item.id);
+  };
+  stage.querySelectorAll("[data-rate]").forEach((btn) => {
+    btn.onclick = (e) => {
+      e.stopPropagation();
+      rateFlashcard(btn.dataset.rate);
+    };
+  });
+}
+
+function rateFlashcard(quality) {
+  if (!fcQueue.length || fcIndex >= fcQueue.length) return;
+  const id = fcQueue[fcIndex];
+  const item = getKnowledgeList().find((k) => k.id === id);
+  if (!item) return;
+
+  const today = todayStr();
+  const cur = Number(item.srsLevel) || 0;
+  let newLevel = cur;
+  let days = SRS_DAYS[0];
+
+  if (quality === "again") {
+    newLevel = 0;
+    days = SRS_DAYS[0]; // 1 ngày
+  } else if (quality === "hard") {
+    newLevel = Math.max(1, cur);
+    days = SRS_DAYS[Math.max(0, Math.min(cur - 1, SRS_DAYS.length - 1))];
+  } else {
+    newLevel = Math.min(cur + 1, SRS_DAYS.length);
+    days = SRS_DAYS[newLevel - 1];
+  }
+
+  item.srsLevel = newLevel;
+  item.lastReviewed = today;
+  item.nextReview = addDaysStr(today, days);
+  item.reviewCount = (Number(item.reviewCount) || 0) + 1;
+
+  saveState();
+  fcSessionDone++;
+  fcIndex++;
+  fcFlipped = false;
+
+  renderKnowledge();
+  showToast(`📅 Hẹn ôn lại "${item.title.slice(0, 28)}${item.title.length > 28 ? "..." : ""}" sau ${days} ngày (${fmtD(item.nextReview)})`);
+}
+
+function resetAllSrsProgress() {
+  const list = getKnowledgeList();
+  if (!list.length) return;
+  if (!confirm("Đặt lại toàn bộ lịch ôn Flashcard của tất cả kiến thức về mốc ban đầu?")) return;
+  list.forEach((k) => {
+    k.srsLevel = 0;
+    k.nextReview = "";
+    k.lastReviewed = "";
+    k.reviewCount = 0;
+  });
+  saveState();
+  buildFcQueue(false);
+  renderKnowledge();
+  showToast("↺ Đã đặt lại tiến độ ôn tập Flashcard!");
 }
 
 function openKbDlg(id) {
@@ -2824,7 +3791,8 @@ function applyImportedState(parsed, backupForUndo = false, switchToDashboard = f
     isDefault: false,
     people: parsed.people.map(normalizePerson),
     journal: Array.isArray(parsed.journal) ? parsed.journal : [],
-    knowledge: Array.isArray(parsed.knowledge) ? parsed.knowledge.map(normalizeKnowledgeItem) : defaultKnowledge()
+    knowledge: Array.isArray(parsed.knowledge) ? parsed.knowledge.map(normalizeKnowledgeItem) : defaultKnowledge(),
+    trees: Array.isArray(parsed.trees) ? parsed.trees.map(normalizeTree) : []
   };
   saveState(true);
   updateSyncFormUI();
@@ -2887,6 +3855,20 @@ function mergeImportedState(parsed, backupForUndo = false, switchToDashboard = f
       if (!ex) {
         curKb.push(inc);
         kbMap.set(inc.id, inc);
+      } else if ((inc.updatedAt || "") > (ex.updatedAt || "")) {
+        Object.assign(ex, inc);
+      }
+    });
+  }
+
+  if (Array.isArray(parsed.trees)) {
+    const curTrees = getTreesList();
+    const tMap = new Map(curTrees.map((t) => [t.id, t]));
+    parsed.trees.map(normalizeTree).forEach((inc) => {
+      const ex = tMap.get(inc.id);
+      if (!ex) {
+        curTrees.push(inc);
+        tMap.set(inc.id, inc);
       } else if ((inc.updatedAt || "") > (ex.updatedAt || "")) {
         Object.assign(ex, inc);
       }
@@ -3298,7 +4280,70 @@ function init() {
     } catch (e) {}
   };
 
+  // Custom Family Tree events
+  $("treeSelect").onchange = () => {
+    activeTreeId = $("treeSelect").value || "crm";
+    activeTreeCircle = "all";
+    renderTree();
+  };
+  $("treeIncludeMe").onchange = () => {
+    treeIncludeMe = $("treeIncludeMe").checked;
+    renderTree();
+  };
+  $("btnTreeNew").onclick = () => openTreeMetaDlg(null);
+  $("btnTreeEditMeta").onclick = () => { if (activeTreeId !== "crm") openTreeMetaDlg(activeTreeId); };
+  $("btnTreeDelMeta").onclick = deleteCustomTree;
+  $("btnTreeAddNode").onclick = () => {
+    if (activeTreeId === "crm") openDlg(null);
+    else openTreeNodeDlg(null);
+  };
+  $("btnTmSave").onclick = saveTreeMeta;
+  $("btnTmCancel").onclick = () => $("treeMetaDlg").close();
+  $("tnPerson").onchange = () => {
+    const pid = $("tnPerson").value;
+    if (!pid) return;
+    const p = byId(pid);
+    if (!p) return;
+    if (!$("tnName").value.trim() || !editingTreeNodeId) $("tnName").value = p.name;
+    if (!$("tnRel").value.trim()) $("tnRel").value = p.rel || "";
+    $("tnCircle").value = CIRCLES[p.circle] ? p.circle : "core";
+    if (!$("tnNote").value.trim()) {
+      $("tnNote").value = parseD(p.birth) ? String(parseD(p.birth).y) : (p.place || "");
+    }
+    if (p.isMe) $("tnIsMe").checked = true;
+  };
+  $("btnTnSave").onclick = saveTreeNode;
+  $("btnTnCancel").onclick = () => $("treeNodeDlg").close();
+  $("btnTnDel").onclick = deleteTreeNode;
+
   // Knowledge & Principles events
+  $("btnKbModeList").onclick = () => setKbMode("list");
+  $("btnKbModeFlash").onclick = () => setKbMode("flashcard");
+  $("fcScope").onchange = () => { buildFcQueue(false); renderFlashcardView(); };
+  $("fcCatFilter").onchange = () => { buildFcQueue(false); renderFlashcardView(); };
+  $("btnFcShuffle").onclick = () => { buildFcQueue(true); renderFlashcardView(); showToast("🔀 Đã xáo trộn bộ thẻ!"); };
+  $("btnFcResetAll").onclick = resetAllSrsProgress;
+
+  // Phím tắt học Flashcard (Space lật thẻ, 1/2/3 đánh giá)
+  window.addEventListener("keydown", (e) => {
+    if (activeTab !== "knowledge" || kbMode !== "flashcard") return;
+    const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
+    if (tag === "input" || tag === "textarea" || tag === "select") return;
+    if (document.querySelector("dialog[open]")) return;
+    if (!fcQueue.length || fcIndex >= fcQueue.length) return;
+    if (e.code === "Space") {
+      e.preventDefault();
+      fcFlipped = !fcFlipped;
+      renderFlashcardView();
+    } else if (fcFlipped && e.key === "1") {
+      rateFlashcard("again");
+    } else if (fcFlipped && e.key === "2") {
+      rateFlashcard("hard");
+    } else if (fcFlipped && e.key === "3") {
+      rateFlashcard("good");
+    }
+  });
+
   $("btnKbAdd").onclick = () => openKbDlg(null);
   $("btnKbAddTop").onclick = () => openKbDlg(null);
   $("btnKbRestore").onclick = restoreDefaultKnowledge;
